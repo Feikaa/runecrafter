@@ -1,0 +1,248 @@
+// OSRS shop interface look for the Upgrades menu.
+$shop-bg: #3e3529;
+$shop-bg-dark: #2e2820;
+$shop-border: #5a4d3b;
+$shop-border-dark: #1f1a14;
+$shop-orange: #ff981f;
+
+.osrs-shop.MuiPaper-root {
+    width: min(920px, 94vw);
+    max-height: 86vh;
+    margin: 16px;
+    display: flex;
+    flex-direction: column;
+    background: $shop-bg !important;
+    background-image: none !important;
+    border: 3px solid $shop-border;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px $shop-border-dark, 0 0 0 1px $shop-border-dark, 0 12px 40px rgba(0, 0, 0, 0.7) !important;
+    color: white;
+}
+
+.shop-titlebar {
+    position: relative;
+    padding: 10px 48px;
+    text-align: center;
+    border-bottom: 2px solid $shop-border;
+    box-shadow: 0 1px 0 $shop-border-dark;
+}
+
+.shop-title {
+    color: $shop-orange;
+    font-weight: bold;
+    font-size: 26px;
+    text-shadow: 1px 1px 0 #000;
+}
+
+.shop-close.MuiIconButton-root {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    color: $shop-orange;
+    background: $shop-bg-dark;
+    border: 1px solid $shop-border-dark;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px $shop-border;
+
+    &:hover {
+        color: #fff;
+        background: #6b1d12;
+    }
+}
+
+.shop-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+}
+
+.shop-footer {
+    padding: 6px 12px 8px;
+    text-align: center;
+    font-size: 16px;
+    color: #c8b99a;
+    border-top: 2px solid $shop-border;
+}
+
+.shop-grid.MuiList-root {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 6px;
+    padding: 0;
+
+    // Spacers from the old vertical list layout
+    > br {
+        display: none;
+    }
+
+    // Tooltip wrappers had a fixed width for the old drawer
+    > span {
+        display: block !important;
+        width: auto !important;
+    }
+
+    // Each upgrade is a shop slot
+    .MuiButton-root {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 150px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 2px;
+        padding: 10px 6px 8px;
+        color: $shop-orange !important;
+        background: rgba(0, 0, 0, 0.12);
+        border: 1px solid $shop-border-dark !important;
+        border-radius: 3px;
+        box-shadow: inset 0 0 0 1px rgba(90, 77, 59, 0.6);
+        text-transform: none;
+        font-size: 17px;
+        line-height: 1.15;
+        text-shadow: 1px 1px 0 #000;
+        transition: background 0.1s ease, border-color 0.1s ease;
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: $shop-orange !important;
+        }
+
+        // Item icon goes on top, like a shop slot
+        > img {
+            order: -1;
+            width: 40px !important;
+            height: 40px !important;
+            object-fit: contain;
+            margin-bottom: 4px;
+            filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.7));
+        }
+
+        &.Mui-disabled {
+            color: #8a7c66 !important;
+            background: rgba(0, 0, 0, 0.25);
+
+            > img {
+                opacity: 0.55;
+                filter: grayscale(0.5);
+            }
+        }
+    }
+
+    // Cost list under each item
+    .MuiGrid-container {
+        order: 1;
+        margin-top: 6px;
+        gap: 3px;
+        justify-content: center;
+
+        br {
+            display: none;
+        }
+
+        > .MuiBox-root {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            width: auto !important;
+            height: auto !important;
+            padding: 1px 5px 1px 2px;
+            border: 0 !important;
+            border-radius: 3px;
+            background: rgba(0, 0, 0, 0.3);
+            font-size: 15px;
+            text-shadow: 1px 1px 0 #000;
+
+            img {
+                max-width: 22px;
+                max-height: 22px;
+                width: auto;
+                height: auto;
+            }
+        }
+    }
+}
+
+// Stone-style buttons for the main menu (Prestige Store / Modes / Upgrades)
+.osrs-button.MuiButton-root {
+    background: linear-gradient(180deg, #5a4d3b 0%, #3e3529 100%) !important;
+    color: $shop-orange !important;
+    border: 2px solid $shop-border-dark;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px #7a6a52, 0 2px 6px rgba(0, 0, 0, 0.4) !important;
+    text-transform: none;
+    font-size: 18px;
+    padding: 3px 16px;
+    text-shadow: 1px 1px 0 #000;
+
+    &:hover {
+        background: linear-gradient(180deg, #6b5c47 0%, #4a3f31 100%) !important;
+        color: #fff !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .shop-grid.MuiList-root {
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    }
+
+    .shop-grid.MuiList-root .MuiButton-root {
+        font-size: 15px;
+    }
+}
+
+// Prestige Store extras: full-width Prestige banner and section headings
+.shop-grid.MuiList-root {
+    > .shop-feature {
+        grid-column: 1 / -1;
+
+        .MuiButton-root {
+            min-height: 72px;
+            flex-direction: row;
+            justify-content: center;
+            gap: 10px;
+            font-size: 24px;
+            color: #ffd700 !important;
+            background: linear-gradient(180deg, rgba(255, 215, 0, 0.12), rgba(0, 0, 0, 0.2));
+            border-color: #8a6d1c !important;
+
+            > img {
+                order: 0;
+                width: auto !important;
+                height: 48px !important;
+                margin: 0;
+            }
+
+            &:hover {
+                border-color: #ffd700 !important;
+            }
+
+            &.Mui-disabled {
+                color: #8a7c66 !important;
+                border-color: $shop-border-dark !important;
+            }
+        }
+    }
+
+    > .shop-section-title {
+        grid-column: 1 / -1;
+        margin-top: 6px;
+        padding-bottom: 2px;
+        text-align: left;
+        color: $shop-orange;
+        font-size: 20px;
+        font-weight: bold;
+        text-shadow: 1px 1px 0 #000;
+        border-bottom: 1px solid $shop-border;
+    }
+}
+
+.shop-footer-icon {
+    height: 18px;
+    width: auto;
+    margin: 0 2px 0 4px;
+    vertical-align: -3px;
+}

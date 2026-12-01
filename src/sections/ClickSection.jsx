@@ -1,131 +1,135 @@
 import { Box } from "@mui/material";
 import "../styles/ClickSection.scss";
-import Item from "../class/Item.jsx";
-import { useState } from 'react';
+import Item, { ITEM_ICONS } from "../class/Item.jsx";
+import { useRef, useState } from 'react';
 import runeEssence from "../icons/rune_essence_detail.png";
 import daeyaltEssence from "../icons/daeyalt_essence_click.png";
 import darkEssence from "../icons/dark_essence_click.png";
 import clickAudio from "../audio/click.mp3";
-import { useEffect } from "react";
 import useInterval from "react-useinterval";
+import { playSound, preloadSound } from "../sound";
+
+preloadSound(clickAudio);
+
+const EXTRA_LIST = [3, 9, 18, 30, 40];
+const RUNES = ["air", "earth", "water", "fire", "astral", "law", "blood", "wrath"];
+const ESSENCE_IMAGES = {
+    rune_essence: runeEssence,
+    daeyalt_essence: daeyaltEssence,
+    dark_essence: darkEssence,
+};
 
 export default function ClickSection(props) {
 
-    const mute = props.mute;
+    const {
+        mute, inventory, setInventory, autoclick, smashing, pouch, extra, setExtra,
+        primordial, pegasian, bonus, bloodOutfit, lawOutfit, wrathOutfit, infinityOutfit, essenceType,
+    } = props;
 
-    const inventory = props.inventory;
-    const setInventory = props.setInventory;
+    const setters = {
+        air: props.setAir, earth: props.setEarth, water: props.setWater, fire: props.setFire,
+        astral: props.setAstral, law: props.setLaw, blood: props.setBlood, wrath: props.setWrath,
+    };
 
-    const audio = new Audio(clickAudio);
-    audio.volume = 0.1;
     const [shake, setShake] = useState(false);
-    const [width, setWidth] = useState(0);
+    // Floating "+1 essence" popups from manual clicks.
+    const [pops, setPops] = useState([]);
+    const popId = useRef(0);
 
-    const autoclick = props.autoclick;
-    const smashing = props.smashing;
+    const etherealSets = [lawOutfit, bloodOutfit, wrathOutfit].filter(a => a === 5).length;
+    const capacity = (pouch ? EXTRA_LIST[pouch - 1] : 0) + etherealSets * 2 + (infinityOutfit === 5 ? 6 : 0);
 
-    const pouch = props.pouch;
-    const extraList = [3, 9, 18, 30, 40];
-    const extra = props.extra;
-    const setExtra = props.setExtra;
-
-    const primordial = props.primordial;
-    const pegasian = props.pegasian;
-    const runes = ["air", "earth", "water", "fire", "astral", "law", "blood", "wrath"];
-
-    const air = props.air;
-    const earth = props.earth;
-    const water = props.water;
-    const fire = props.fire;
-    const astral = props.astral;
-    const law = props.law;
-    const blood = props.blood;
-    const wrath = props.wrath;
-    const setAir = props.setAir;
-    const setEarth = props.setEarth;
-    const setWater = props.setWater;
-    const setFire = props.setFire;
-    const setAstral = props.setAstral;
-    const setLaw = props.setLaw;
-    const setBlood = props.setBlood;
-    const setWrath = props.setWrath;
-    
-    const bonus = props.bonus;
-
-    const bloodOutfit = props.bloodOutfit;
-    const lawOutfit = props.lawOutfit;
-    const wrathOutfit = props.wrathOutfit;
-    const infinityOutfit = props.infinityOutfit;
-
-    const essenceType = props.essenceType;
-
-    useEffect(() => {
-        updateDimensions();
-        window.addEventListener("resize", updateDimensions);
-        
-        return () => window.removeEventListener("resize", updateDimensions);
-    }, [])
-
-    const updateDimensions = () => {
-        const width = window.innerWidth;
-        setWidth(width);
+    function craftRandomRune() {
+        const rune = RUNES[Math.floor(Math.random() * RUNES.length)];
+        const amount = Math.floor(bonus);
+        if (amount > 0) setters[rune]((v) => v + amount);
     }
 
-    function craftRune(rune, amt) {
-        if (rune === "air") {
-            setAir(air + Math.floor(amt * bonus));
-        } else if (rune === "earth") {
-            setEarth(earth + Math.floor(amt * bonus));
-        } else if (rune === "water") {
-            setWater(water + Math.floor(amt * bonus));
-        } else if (rune === "fire") {
-            setFire(fire + Math.floor(amt * bonus));
-        } else if (rune === "astral") {
-            setAstral(astral + Math.floor(amt * bonus));
-        } else if (rune === "law") {
-            setLaw(law + Math.floor(amt * bonus));
-        } else if (rune === "blood") {
-            setBlood(blood + Math.floor(amt * bonus));
-        } else if (rune === "wrath") {
-            setWrath(wrath + Math.floor(amt * bonus));
-        }
+    function playClick() {
+        if (!mute) playSound(clickAudio, 0.1);
     }
 
+    // Returns how much essence was mined.
     function doClick() {
-        if (pegasian && ((inventory.length < 28 && pouch < 1) || (extra < extraList[pouch - 1] + ([lawOutfit, bloodOutfit, wrathOutfit].filter(a => a === 5).length * 2) + ([infinityOutfit].filter(a => a === 5).length * 6)))) {
-            craftRune(runes[Math.floor(Math.random() * runes.length)], 1);
+        // Pegasian crystal: each mine also crafts a random rune.
+        if (pegasian && (inventory.length < 28 || extra < capacity)) {
+            craftRandomRune();
         }
+        // Primordial crystal: mines 2 essence at a time.
+        const perClick = primordial ? 2 : 1;
         if (inventory.length < 28) {
-            if (!mute) {audio.play();}
-            setShake(true)
-            if (primordial && inventory.length + 2 <= 28) {
-                setInventory((inventory) => [...inventory, (<Item key={inventory.length} item={essenceType} />), (<Item key={inventory.length+1} item={essenceType} />)]);
-            } else {
-                setInventory((inventory) => [...inventory, (<Item key={inventory.length} item={essenceType} />)]);
-            }
-        } else if ((pouch && extra < extraList[pouch - 1] + ([lawOutfit, bloodOutfit, wrathOutfit].filter(a => a === 5).length * 2) + ([infinityOutfit].filter(a => a === 5).length * 6)) || ((lawOutfit === 5 || bloodOutfit === 5 || wrathOutfit === 5) && extra < ([lawOutfit, bloodOutfit, wrathOutfit].filter(a => a === 5).length * 2) + ([infinityOutfit].filter(a => a === 5).length * 6))) {
-            if (!mute) {audio.play();}
-            setShake(true)
-            if (primordial && ((pouch && extra + 2 <= extraList[pouch - 1] + ([lawOutfit, bloodOutfit, wrathOutfit].filter(a => a === 5).length * 2) + ([infinityOutfit].filter(a => a === 5).length * 6)) || ((lawOutfit === 5 || bloodOutfit === 5 || wrathOutfit === 5) && extra < ([lawOutfit, bloodOutfit, wrathOutfit].filter(a => a === 5).length * 2) + ([infinityOutfit].filter(a => a === 5).length * 6)))) {
-                setExtra((extra) => extra + 2);
-            } else {
-                setExtra((extra) => extra + 1);
-            }
+            playClick();
+            setShake(true);
+            const add = Math.min(perClick, 28 - inventory.length);
+            setInventory((inv) => {
+                const add = Math.min(perClick, 28 - inv.length);
+                const items = [...inv];
+                for (let i = 0; i < add; i++) {
+                    items.push(<Item key={items.length} item={essenceType} />);
+                }
+                return items;
+            });
+            return add;
+        } else if (extra < capacity) {
+            playClick();
+            setShake(true);
+            setExtra((e) => Math.min(capacity, e + perClick));
+            return Math.min(perClick, capacity - extra);
         }
+        return 0;
+    }
+
+    const essenceRef = useRef(null);
+
+    // Shows a floating "+N essence" at (x, y), relative to the click area.
+    function addPop(n, x, y) {
+        const id = ++popId.current;
+        setPops((p) => [...p.slice(-14), { id, n, x, y }]);
     }
 
     useInterval(() => {
         if (autoclick) {
-            doClick();
+            const mined = doClick();
+            // Auto-mined essence pops up at a random spot on the rock.
+            const img = essenceRef.current;
+            if (mined > 0 && img) {
+                const rect = img.getBoundingClientRect();
+                const area = img.parentElement.getBoundingClientRect();
+                const x = rect.left - area.left + rect.width * (0.25 + Math.random() * 0.5);
+                const y = rect.top - area.top + rect.height * (0.25 + Math.random() * 0.5);
+                addPop(mined, x, y);
+            }
         };
-    }, (smashing > 0) ? (1000 / (10 * smashing)) : (1000 / autoclick));
+    }, (smashing > 0) ? (1000 / (10 * smashing)) : (autoclick ? 1000 / autoclick : null));
+
+    const full = inventory.length >= 28 && extra >= capacity;
 
     return (
-        <Box paddingTop="1%">
-            <img draggable="false" src={essenceType === "rune_essence" ? runeEssence : essenceType === "daeyalt_essence" ? daeyaltEssence : essenceType === "dark_essence" ? darkEssence : ""} alt="Clickable Rune essence" width={width > 500 ? "500px" : "200px"} height={width > 500 ? "500px" : "200px"} className={shake ? 'shake' : ""} onClick={() => {
-                doClick();
+        <Box className="click-area">
+            <img
+                ref={essenceRef}
+                draggable="false"
+                src={ESSENCE_IMAGES[essenceType] || runeEssence}
+                alt="Click to mine essence"
+                className={"essence" + (shake ? " shake" : "") + (full ? " full" : "")}
+                onClick={(e) => {
+                    const mined = doClick();
+                    if (mined > 0) {
+                        const rect = e.currentTarget.parentElement.getBoundingClientRect();
+                        addPop(mined, e.clientX - rect.left, e.clientY - rect.top);
+                    }
                 }}
-                onAnimationEnd={() => {setShake(false)}}></img>
+                onAnimationEnd={() => { setShake(false) }}
+            ></img>
+            {pops.map((p) => (
+                <span key={p.id} className="click-pop" style={{ left: p.x, top: p.y }}
+                    onAnimationEnd={() => setPops((all) => all.filter((x) => x.id !== p.id))}>
+                    +{p.n}<img src={ITEM_ICONS[essenceType]} alt=""></img>
+                </span>
+            ))}
+            <div className="click-hint">
+                {full ? "Inventory full - craft some runes!" : "Click the essence to mine it"}
+            </div>
         </Box>
     )
 }

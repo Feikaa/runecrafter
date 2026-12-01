@@ -1,4 +1,6 @@
-import { Box, SwipeableDrawer, Button, List, Grid, Tooltip, Typography } from "@mui/material";
+import { Box, Dialog, IconButton, Button, List, Grid, Tooltip, Typography } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import "../styles/Shop.scss";
 import React, { useState } from "react";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import airRune from "../icons/air_rune_small.png";
@@ -248,16 +250,15 @@ export default function UpgradesSection(props) {
 
     const list = (anchor) => (
         <Box
-          sx={{ width: anchor === 'top' || anchor === 'bottom' ? 'auto' : 250 }}
           role="presentation"
         >
-          <List>
+          <List className="shop-grid">
             <Tooltip title={
               <React.Fragment>
                 {autoclick < 8 ? <Typography>Auto mines {Math.round(1 / (Math.round((1 / (autoclick + 1)) * 100) / 100))} essence every second.</Typography> : <Typography>Upgrade MAXED.</Typography>} 
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
-            <Button key={"auto click"} sx={{border: 1, color: "green"}} disabled={autoclick === 8 ? true : 
+            <Button key={"auto click"} sx={{border: 1, color: "#3fd35f"}} disabled={autoclick === 8 ? true : 
             autoclick === 0 ? (air < 200 ? true : earth >= 300 ? false : true) :
             autoclick === 1 ? (earth < 1000 ? true : water >= 500 ? false : true) : 
             autoclick === 2 ? (water < 500 ? true : fire < 500 ? true : astral >= 500 ? false : true) :
@@ -305,12 +306,12 @@ export default function UpgradesSection(props) {
               // Level 1
               autoclick === 0 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: air >= 200 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: air >= 200 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 200
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: earth >= 300 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: earth >= 300 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={earthRune} alt="Earth Rune Amount"></img>
                 300
               </Box>
@@ -319,12 +320,12 @@ export default function UpgradesSection(props) {
               // Level 2
               autoclick === 1 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: earth >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: earth >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={earthRune} alt="Earth Rune Amount"></img>
                 1000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: water >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: water >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={waterRune} alt="Fire Rune Amount"></img>
                 500
               </Box>
@@ -333,17 +334,17 @@ export default function UpgradesSection(props) {
               // Level 3
               autoclick === 2 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: water >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: water >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={waterRune} alt="Earth Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: fire >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: fire >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: astral >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: astral >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 500
               </Box>
@@ -352,17 +353,17 @@ export default function UpgradesSection(props) {
               // Level 4
               autoclick === 3 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: air >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: air >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Earth Rune Amount"></img>
                 2000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: fire >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: fire >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: law >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: law >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 500
               </Box>
@@ -371,17 +372,17 @@ export default function UpgradesSection(props) {
               // Level 5
               autoclick === 4 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: fire >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: fire >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 2000
               </Box>
                 
-              <Box sx={{border: 1, width: "39px", color: astral >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: astral >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 2000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: law >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: law >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 2000
               </Box>
@@ -390,17 +391,17 @@ export default function UpgradesSection(props) {
               // Level 6
               autoclick === 5 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: astral >= 3000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: astral >= 3000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 3000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: law >= 3000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: law >= 3000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 3000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: blood >= 3000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: blood >= 3000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 3000
               </Box>
@@ -409,17 +410,17 @@ export default function UpgradesSection(props) {
               // Level 7
               autoclick === 6 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: air >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: air >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 5000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: astral >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: astral >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 5000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: blood >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: blood >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 5000
               </Box>
@@ -428,17 +429,17 @@ export default function UpgradesSection(props) {
               // Level 8
               autoclick === 7 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: law >= 7000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: law >= 7000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 7000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: blood >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: blood >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 5000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: wrath >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: wrath >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={wrathRune} alt="Wrath Rune Amount"></img>
                 5000
               </Box>
@@ -456,7 +457,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Craft {airLvl < 7 ? ((airLvl + 1) * 10) + "%" : "MAXED"} more air runes.</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={airLvl === 7 ? true :
             airLvl === 0 ? (air < 500 ? true : earth < 500 ? true : false) :
@@ -495,12 +496,12 @@ export default function UpgradesSection(props) {
 
               {airLvl === 0 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: air >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: air >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: earth >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: earth >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={earthRune} alt="Earth Rune Amount"></img>
                 500
               </Box>
@@ -508,12 +509,12 @@ export default function UpgradesSection(props) {
               :
               airLvl === 1 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: air >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: air >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 1000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: water >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: water >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={waterRune} alt="Water Rune Amount"></img>
                 500
               </Box>
@@ -521,12 +522,12 @@ export default function UpgradesSection(props) {
               :
               airLvl === 2 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: air >= 1500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: air >= 1500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 1500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: fire >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: fire >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 500
               </Box>
@@ -534,12 +535,12 @@ export default function UpgradesSection(props) {
               :
               airLvl === 3 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: air >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: air >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 2000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: astral >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: astral >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 1000
               </Box>
@@ -547,12 +548,12 @@ export default function UpgradesSection(props) {
               :
               airLvl === 4 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: air >= 2500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: air >= 2500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 2500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: law >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: law >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 1000
               </Box>
@@ -560,12 +561,12 @@ export default function UpgradesSection(props) {
               :
               airLvl === 5 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: air >= 3000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: air >= 3000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 3000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: blood >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: blood >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 2000
               </Box>
@@ -573,12 +574,12 @@ export default function UpgradesSection(props) {
               :
               airLvl === 6 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: air >= 3500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: air >= 3500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 3500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: wrath >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: wrath >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={wrathRune} alt="Wrath Rune Amount"></img>
                 2000
               </Box>
@@ -595,7 +596,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Doubles experience when crafting air runes. This effect lasts for the crafting of 1000 essence. You can only equip 1 pair of gloves at a time.</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={airGloves > 0 || earthGloves > 0 || waterGloves > 0 || fireGloves > 0 ? true : air < 1000 ? true : false} onClick={() => {
               setAir(air - 1000);
@@ -603,7 +604,7 @@ export default function UpgradesSection(props) {
             }}>
               Air Gloves&nbsp; <img src={AirGloves} alt="Air gloves" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-              <Box sx={{border: 1, width: "39px", color: airGloves > 0 || earthGloves > 0 || waterGloves > 0 || fireGloves > 0 ? "black" : air >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: airGloves > 0 || earthGloves > 0 || waterGloves > 0 || fireGloves > 0 ? "black" : air >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 1000
               </Box>
@@ -618,7 +619,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
               <React.Fragment>
                 {autoaltar < 1 ? <Typography>Allows autocrafting runes when your inventory is full.</Typography> : <Typography>Upgrade MAXED.</Typography>}
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "163.5px", width: "250px"}} disabled={autoaltar ? true : air < 500 ? true : earth < 500 ? true :
             water < 500 ? true : fire < 500 ? true : astral < 500 ? true : law < 500 ? true : blood < 500 ? true : wrath < 500 ? true : false} onClick={() => {
@@ -633,42 +634,42 @@ export default function UpgradesSection(props) {
             }}>
               Talisman Mysteries <img src={talismanList[8]} alt="Auto Altar" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-              <Box sx={{border: 1, width: "39px", color: autoaltar ? "black" : air >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: autoaltar ? "black" : air >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: autoaltar ? "black" : earth >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: autoaltar ? "black" : earth >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={earthRune} alt="Earth Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: autoaltar ? "black" : water >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: autoaltar ? "black" : water >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={waterRune} alt="Water Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: autoaltar ? "black" : fire >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: autoaltar ? "black" : fire >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: autoaltar ? "black" : astral >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: autoaltar ? "black" : astral >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: autoaltar ? "black" : law >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: autoaltar ? "black" : law >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: autoaltar ? "black" : blood >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: autoaltar ? "black" : blood >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: autoaltar ? "black" : wrath >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: autoaltar ? "black" : wrath >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={wrathRune} alt="Wrath Rune Amount"></img>
                 500
               </Box>
@@ -681,7 +682,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
               <React.Fragment>
                   {autoaltar < 10 ? <Typography>Allows autocrafting {nextRuneC[autoaltar]} runes when your inventory is full.</Typography> : <Typography>Upgrade MAXED.</Typography>}
-                </React.Fragment>} arrow placement="right">
+                </React.Fragment>} arrow placement="top">
                 <span style={{width: "250px", display: "block"}}>
               <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={autoaltar === 10 ? true : 
               autoaltar === 0 ? (air < 1000 ? true : earth < 1000 ? true : false) : 
@@ -730,12 +731,12 @@ export default function UpgradesSection(props) {
                 // Level 1
                 autoaltar === 0 ?
                 <React.Fragment>
-                <Box sx={{border: 1, width: "39px", color: air >= 1000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: air >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={airRune} alt="Air Rune Amount"></img>
                   1000
                 </Box>
 
-                <Box sx={{border: 1, width: "39px", color: earth >= 1000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: earth >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={earthRune} alt="Earth Rune Amount"></img>
                   1000
                 </Box>
@@ -744,12 +745,12 @@ export default function UpgradesSection(props) {
                 // Level 2
                 autoaltar === 1 ?
                 <React.Fragment>
-                 <Box sx={{border: 1, width: "39px", color: air >= 1000 ? "green" : "red"}}>
+                 <Box sx={{border: 1, width: "39px", color: air >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={airRune} alt="Air Rune Amount"></img>
                   1000
                 </Box>
 
-                <Box sx={{border: 1, width: "39px", color: water >= 1000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: water >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={waterRune} alt="Water Rune Amount"></img>
                   1000
                 </Box>
@@ -758,12 +759,12 @@ export default function UpgradesSection(props) {
                 // Level 3
                 autoaltar === 2 ?
                 <React.Fragment>
-                <Box sx={{border: 1, width: "39px", color: water >= 1000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: water >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={waterRune} alt="Water Rune Amount"></img>
                   1000
                 </Box>
                 
-                <Box sx={{border: 1, width: "39px", color: earth >= 1000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: earth >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={earthRune} alt="Earth Rune Amount"></img>
                   1000
                 </Box>
@@ -772,12 +773,12 @@ export default function UpgradesSection(props) {
                 // Level 4
                 autoaltar === 3 ?
                 <React.Fragment>
-                <Box sx={{border: 1, width: "39px", color: air >= 1000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: air >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={airRune} alt="Air Rune Amount"></img>
                   1000
                 </Box>
 
-                <Box sx={{border: 1, width: "39px", color: fire >= 1000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: fire >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={fireRune} alt="Fire Rune Amount"></img>
                   1000
                 </Box>
@@ -786,12 +787,12 @@ export default function UpgradesSection(props) {
                 // Level 5
                 autoaltar === 4 ?
                 <React.Fragment>
-                <Box sx={{border: 1, width: "39px", color: earth >= 1000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: earth >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={earthRune} alt="Earth Rune Amount"></img>
                   1000
                 </Box>
 
-                <Box sx={{border: 1, width: "39px", color: fire >= 1000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: fire >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={fireRune} alt="Fire Rune Amount"></img>
                   1000
                 </Box>
@@ -800,12 +801,12 @@ export default function UpgradesSection(props) {
                 // Level 6
                 autoaltar === 5 ?
                 <React.Fragment>
-                <Box sx={{border: 1, width: "39px", color: water >= 1000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: water >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={waterRune} alt="Water Rune Amount"></img>
                   1000
                 </Box>
 
-                <Box sx={{border: 1, width: "39px", color: fire >= 1000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: fire >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={fireRune} alt="Fire Rune Amount"></img>
                   1000
                 </Box>
@@ -814,7 +815,7 @@ export default function UpgradesSection(props) {
                 // Level 7
                 autoaltar === 6 ?
                 <React.Fragment>
-                <Box sx={{border: 1, width: "39px", color: astral >= 1000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: astral >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={astralRune} alt="Astral Rune Amount"></img>
                   1000
                 </Box>
@@ -823,7 +824,7 @@ export default function UpgradesSection(props) {
                 // Level 8
                 autoaltar === 7 ?
                 <React.Fragment>
-                <Box sx={{border: 1, width: "39px", color: law >= 1000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: law >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={lawRune} alt="Law Rune Amount"></img>
                   1000
                 </Box>
@@ -832,7 +833,7 @@ export default function UpgradesSection(props) {
                 // Level 9
                 autoaltar === 8 ?
                 <React.Fragment>
-                <Box sx={{border: 1, width: "39px", color: blood >= 1000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: blood >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={bloodRune} alt="Blood Rune Amount"></img>
                   1000
                 </Box>
@@ -841,7 +842,7 @@ export default function UpgradesSection(props) {
                 // Level 10
                 autoaltar === 9 ?
                 <React.Fragment>
-                <Box sx={{border: 1, width: "39px", color: wrath >= 1000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: wrath >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={wrathRune} alt="Wrath Rune Amount"></img>
                   1000
                 </Box>
@@ -857,7 +858,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 {autoaltar < 8 ? <Typography>Allows autocrafting {nextRune[autoaltar]} runes when your inventory is full.</Typography> : <Typography>Upgrade MAXED.</Typography>}
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={autoaltar === 8 ? true : 
             autoaltar === 0 ? (air < 1000 ? true : false) : 
@@ -893,7 +894,7 @@ export default function UpgradesSection(props) {
               // Level 1
               autoaltar === 0 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: air >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: air >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 1000
               </Box>
@@ -902,7 +903,7 @@ export default function UpgradesSection(props) {
               // Level 2
               autoaltar === 1 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: earth >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: earth >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={earthRune} alt="Earth Rune Amount"></img>
                 1000
               </Box>
@@ -911,7 +912,7 @@ export default function UpgradesSection(props) {
               // Level 3
               autoaltar === 2 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: water >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: water >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={waterRune} alt="Water Rune Amount"></img>
                 1000
               </Box>
@@ -920,7 +921,7 @@ export default function UpgradesSection(props) {
               // Level 4
               autoaltar === 3 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: fire >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: fire >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 1000
               </Box>
@@ -929,7 +930,7 @@ export default function UpgradesSection(props) {
               // Level 5
               autoaltar === 4 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: astral >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: astral >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 1000
               </Box>
@@ -938,7 +939,7 @@ export default function UpgradesSection(props) {
               // Level 6
               autoaltar === 5 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: law >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: law >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 1000
               </Box>
@@ -947,7 +948,7 @@ export default function UpgradesSection(props) {
               // Level 7
               autoaltar === 6 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: blood >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: blood >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 1000
               </Box>
@@ -956,7 +957,7 @@ export default function UpgradesSection(props) {
               // Level 8
               autoaltar === 7 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: wrath >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: wrath >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={wrathRune} alt="Wrath Rune Amount"></img>
                 1000
               </Box>
@@ -975,7 +976,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Doubles experience when crafting earth runes. This effect lasts for the crafting of 1000 essence. You can only equip 1 pair of gloves at a time.</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={airGloves > 0 || earthGloves > 0 || waterGloves > 0 || fireGloves > 0 ? true : earth < 1000 ? true : false} onClick={() => {
               setEarth(earth - 1000);
@@ -983,7 +984,7 @@ export default function UpgradesSection(props) {
             }}>
               Earth Gloves&nbsp; <img src={EarthGloves} alt="Earth gloves" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-              <Box sx={{border: 1, width: "39px", color: airGloves > 0 || earthGloves > 0 || waterGloves > 0 || fireGloves > 0 ? "black" : earth >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: airGloves > 0 || earthGloves > 0 || waterGloves > 0 || fireGloves > 0 ? "black" : earth >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={earthRune} alt="Earth Rune Amount"></img>
                 1000
               </Box>
@@ -997,7 +998,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Craft {earthLvl < 6 ? ((earthLvl + 1) * 10) + "%" : "MAXED"} more earth runes.</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={earthLvl === 6 ? true :
             earthLvl === 0 ? (earth < 500 ? true : water < 500 ? true : false) :
@@ -1032,12 +1033,12 @@ export default function UpgradesSection(props) {
 
               {earthLvl === 0 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: earth >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: earth >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={earthRune} alt="Earth Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: water >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: water >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={waterRune} alt="Water Rune Amount"></img>
                 500
               </Box>
@@ -1045,12 +1046,12 @@ export default function UpgradesSection(props) {
               :
               earthLvl === 1 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: earth >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: earth >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={earthRune} alt="Earth Rune Amount"></img>
                 1000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: fire >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: fire >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 500
               </Box>
@@ -1058,12 +1059,12 @@ export default function UpgradesSection(props) {
               :
               earthLvl === 2 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: earth >= 1500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: earth >= 1500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={earthRune} alt="Earth Rune Amount"></img>
                 1500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: astral >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: astral >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 1000
               </Box>
@@ -1071,12 +1072,12 @@ export default function UpgradesSection(props) {
               :
               earthLvl === 3 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: earth >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: earth >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={earthRune} alt="Earth Rune Amount"></img>
                 2000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: law >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: law >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 1000
               </Box>
@@ -1084,12 +1085,12 @@ export default function UpgradesSection(props) {
               :
               earthLvl === 4 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: earth >= 2500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: earth >= 2500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={earthRune} alt="Earth Rune Amount"></img>
                 2500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: blood >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: blood >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 2000
               </Box>
@@ -1097,12 +1098,12 @@ export default function UpgradesSection(props) {
               :
               earthLvl === 5 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: earth >= 3000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: earth >= 3000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={earthRune} alt="Earth Rune Amount"></img>
                 3000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: wrath >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: wrath >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={wrathRune} alt="Wrath Rune Amount"></img>
                 2000
               </Box>
@@ -1119,7 +1120,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 {pouch < 5 ? <Typography>Holds +{nextPouch[pouch]} essence.</Typography> : <Typography>Upgrade MAXED.</Typography>}
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={pouch === 5 ? true : 
               pouch === 0 ? (air < 100 ? true : earth >= 100 ? false : true) :
@@ -1152,12 +1153,12 @@ export default function UpgradesSection(props) {
                   // Level 1
                   pouch === 0 ?
                   <React.Fragment>
-                  <Box sx={{border: 1, width: "39px", color: air >= 100 ? "green" : "red"}}>
+                  <Box sx={{border: 1, width: "39px", color: air >= 100 ? "#3fd35f" : "#ff5a4d"}}>
                     <img src={airRune} alt="Air Rune Amount"></img>
                     100
                   </Box>
 
-                  <Box sx={{border: 1, width: "39px", color: earth >= 100 ? "green" : "red"}}>
+                  <Box sx={{border: 1, width: "39px", color: earth >= 100 ? "#3fd35f" : "#ff5a4d"}}>
                     <img src={earthRune} alt="Earth Rune Amount"></img>
                     100
                   </Box>
@@ -1166,12 +1167,12 @@ export default function UpgradesSection(props) {
                   // Level 2
                   pouch === 1 ?
                   <React.Fragment>
-                  <Box sx={{border: 1, width: "39px", color: earth >= 500 ? "green" : "red"}}>
+                  <Box sx={{border: 1, width: "39px", color: earth >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                     <img src={earthRune} alt="Earth Rune Amount"></img>
                     500
                   </Box>
 
-                  <Box sx={{border: 1, width: "39px", color: water >= 100 ? "green" : "red"}}>
+                  <Box sx={{border: 1, width: "39px", color: water >= 100 ? "#3fd35f" : "#ff5a4d"}}>
                     <img src={waterRune} alt="Water Rune Amount"></img>
                     100
                   </Box>
@@ -1180,17 +1181,17 @@ export default function UpgradesSection(props) {
                   // Level 3
                   pouch === 2 ? 
                   <React.Fragment>
-                  <Box sx={{border: 1, width: "39px", color: water >= 500 ? "green" : "red"}}>
+                  <Box sx={{border: 1, width: "39px", color: water >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                     <img src={waterRune} alt="Water Rune Amount"></img>
                     500
                   </Box>
 
-                  <Box sx={{border: 1, width: "39px", color: fire >= 100 ? "green" : "red"}}>
+                  <Box sx={{border: 1, width: "39px", color: fire >= 100 ? "#3fd35f" : "#ff5a4d"}}>
                     <img src={fireRune} alt="Fire Rune Amount"></img>
                     100
                   </Box>
 
-                  <Box sx={{border: 1, width: "39px", color: astral >= 100 ? "green" : "red"}}>
+                  <Box sx={{border: 1, width: "39px", color: astral >= 100 ? "#3fd35f" : "#ff5a4d"}}>
                     <img src={astralRune} alt="Astral Rune Amount"></img>
                     100
                   </Box>
@@ -1199,12 +1200,12 @@ export default function UpgradesSection(props) {
                   // Level 4
                   pouch === 3 ?
                   <React.Fragment>
-                  <Box sx={{border: 1, width: "39px", color: astral >= 500 ? "green" : "red"}}>
+                  <Box sx={{border: 1, width: "39px", color: astral >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                     <img src={astralRune} alt="Astral Rune Amount"></img>
                     500
                   </Box>
 
-                  <Box sx={{border: 1, width: "39px", color: law >= 100 ? "green" : "red"}}>
+                  <Box sx={{border: 1, width: "39px", color: law >= 100 ? "#3fd35f" : "#ff5a4d"}}>
                     <img src={lawRune} alt="Law Rune Amount"></img>
                     100
                   </Box>
@@ -1213,12 +1214,12 @@ export default function UpgradesSection(props) {
                   // Level 5
                   pouch === 4 ?
                   <React.Fragment>
-                  <Box sx={{border: 1, width: "39px", color: law >= 500 ? "green" : "red"}}>
+                  <Box sx={{border: 1, width: "39px", color: law >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                     <img src={lawRune} alt="Law Rune Amount"></img>
                     500
                   </Box>
 
-                  <Box sx={{border: 1, width: "39px", color: blood >= 500 ? "green" : "red"}}>
+                  <Box sx={{border: 1, width: "39px", color: blood >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                     <img src={bloodRune} alt="Blood Rune Amount"></img>
                     500
                   </Box>
@@ -1236,7 +1237,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Doubles experience when crafting water runes. This effect lasts for the crafting of 1000 essence. You can only equip 1 pair of gloves at a time.</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={airGloves > 0 || earthGloves > 0 || waterGloves > 0 || fireGloves > 0 ? true : water < 1000 ? true : false} onClick={() => {
               setWater(water - 1000);
@@ -1244,7 +1245,7 @@ export default function UpgradesSection(props) {
             }}>
               Water Gloves&nbsp; <img src={WaterGloves} alt="Water gloves" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-              <Box sx={{border: 1, width: "39px", color: airGloves > 0 || earthGloves > 0 || waterGloves > 0 || fireGloves > 0 ? "black" : water >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: airGloves > 0 || earthGloves > 0 || waterGloves > 0 || fireGloves > 0 ? "black" : water >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={waterRune} alt="Water Rune Amount"></img>
                 1000
               </Box>
@@ -1258,7 +1259,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Craft {waterLvl < 5 ? ((waterLvl + 1) * 10) + "%" : "MAXED"} more water runes.</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={waterLvl === 5 ? true :
             waterLvl === 0 ? (water < 500 ? true : fire < 500 ? true : false) :
@@ -1289,12 +1290,12 @@ export default function UpgradesSection(props) {
 
               {waterLvl === 0 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: water >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: water >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={waterRune} alt="Water Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: fire >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: fire >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 500
               </Box>
@@ -1302,12 +1303,12 @@ export default function UpgradesSection(props) {
               :
               waterLvl === 1 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: water >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: water >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={waterRune} alt="Earth Rune Amount"></img>
                 1000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: astral >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: astral >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 1000
               </Box>
@@ -1315,12 +1316,12 @@ export default function UpgradesSection(props) {
               :
               waterLvl === 2 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: water >= 1500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: water >= 1500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={waterRune} alt="Earth Rune Amount"></img>
                 1500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: law >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: law >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 1000
               </Box>
@@ -1328,12 +1329,12 @@ export default function UpgradesSection(props) {
               :
               waterLvl === 3 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: water >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: water >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={waterRune} alt="Earth Rune Amount"></img>
                 2000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: blood >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: blood >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 2000
               </Box>
@@ -1341,12 +1342,12 @@ export default function UpgradesSection(props) {
               :
               waterLvl === 4 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: water >= 2500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: water >= 2500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={waterRune} alt="Earth Rune Amount"></img>
                 2500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: wrath >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: wrath >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={wrathRune} alt="Wrath Rune Amount"></img>
                 2000
               </Box>
@@ -1363,7 +1364,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 {hat === 0 ? <Typography>Grants 10% more runes when runecrafting.</Typography> : <Typography>Grants 1% more experience when runecrafting.</Typography>}
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: hat === 0 ? "80px" : "109px", width: "250px"}} disabled={
               hat === 0 ? (air < 500 ? true : astral < 500 ? true : false) :
@@ -1383,12 +1384,12 @@ export default function UpgradesSection(props) {
               <React.Fragment>
                 Hat of the eye <img src={eyeHat} alt="Eye hat" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-              <Box sx={{border: 1, width: "39px", color: hat ? "black" : air >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: hat ? "black" : air >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: hat ? "black" : astral >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: hat ? "black" : astral >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 500
               </Box>
@@ -1398,17 +1399,17 @@ export default function UpgradesSection(props) {
               <React.Fragment>
                 Master Runecrafter&nbsp; Hat <img src={masterHat} alt="Eye hat" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-              <Box sx={{border: 1, width: "39px", color: hat === 2 ? "black" : air >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: hat === 2 ? "black" : air >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 2000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: hat === 2 ? "black" : law >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: hat === 2 ? "black" : law >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 2000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: hat === 2 ? "black" : blood >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: hat === 2 ? "black" : blood >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 2000
               </Box>
@@ -1423,7 +1424,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 {top === 0 ? <Typography>Grants 10% more runes when runecrafting.</Typography> : <Typography>Grants 1% more experience when runecrafting.</Typography>}
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: top === 0 ? "80px" : "109px", width: "250px"}} disabled={
               top === 0 ? (earth < 500 ? true : astral < 500 ? true : false) :
@@ -1443,12 +1444,12 @@ export default function UpgradesSection(props) {
               <React.Fragment>
                 Robe top of the eye <img src={eyeTop} alt="Eye top" height="32px" width="32px"></img>
                 <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                <Box sx={{border: 1, width: "39px", color: top ? "black" : earth >= 500 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: top ? "black" : earth >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={earthRune} alt="Earth Rune Amount"></img>
                   500
                 </Box>
 
-                <Box sx={{border: 1, width: "39px", color: top ? "black" : astral >= 500 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: top ? "black" : astral >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={astralRune} alt="Astral Rune Amount"></img>
                   500
                 </Box>
@@ -1458,17 +1459,17 @@ export default function UpgradesSection(props) {
               <React.Fragment>
               Master Runecrafter Robe <img src={masterTop} alt="Master top" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-              <Box sx={{border: 1, width: "39px", color: top === 2 ? "black" : earth >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: top === 2 ? "black" : earth >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={earthRune} alt="Earth Rune Amount"></img>
                 2000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: top === 2 ? "black" : law >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: top === 2 ? "black" : law >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 2000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: top === 2 ? "black" : blood >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: top === 2 ? "black" : blood >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 2000
               </Box>
@@ -1483,7 +1484,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 {bottom === 0 ? <Typography>Grants 10% more runes when runecrafting.</Typography> : <Typography>Grants 1% more experience when runecrafting.</Typography>}
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: bottom === 0 ? "80px" : "109px", width: "250px"}} disabled={
               bottom === 0 ? (water < 500 ? true : astral < 500 ? true : false) :
@@ -1503,12 +1504,12 @@ export default function UpgradesSection(props) {
               <React.Fragment>
                 Robe bottom of the eye <img src={eyeBottom} alt="Eye bottom" height="32px" width="32px"></img>
                 <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                <Box sx={{border: 1, width: "39px", color: bottom ? "black" : water >= 500 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: bottom ? "black" : water >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={waterRune} alt="Water Rune Amount"></img>
                   500
                 </Box>
 
-                <Box sx={{border: 1, width: "39px", color: bottom ? "black" : astral >= 500 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: bottom ? "black" : astral >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={astralRune} alt="Astral Rune Amount"></img>
                   500
                 </Box>
@@ -1518,17 +1519,17 @@ export default function UpgradesSection(props) {
               <React.Fragment>
                 Master Runecrafter Skirt <img src={masterBottom} alt="Master bottom" height="32px" width="32px"></img>
                 <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                <Box sx={{border: 1, width: "39px", color: bottom === 2 ? "black" : water >= 2000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: bottom === 2 ? "black" : water >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={waterRune} alt="Water Rune Amount"></img>
                   2000
                 </Box>
 
-                <Box sx={{border: 1, width: "39px", color: bottom === 2 ? "black" : law >= 2000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: bottom === 2 ? "black" : law >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={lawRune} alt="Law Rune Amount"></img>
                   2000
                 </Box>
 
-                <Box sx={{border: 1, width: "39px", color: bottom === 2 ? "black" : blood >= 2000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: bottom === 2 ? "black" : blood >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={bloodRune} alt="Blood Rune Amount"></img>
                   2000
                 </Box>
@@ -1543,7 +1544,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 {boots === 0 ? <Typography>Grants 10% more runes when runecrafting.</Typography> : <Typography>Grants 1% more experience when runecrafting.</Typography>}
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: boots === 0 ? "80px" : "109px", width: "250px"}} disabled={
               boots === 0 ? (fire < 500 ? true : astral < 500 ? true : false) :
@@ -1563,12 +1564,12 @@ export default function UpgradesSection(props) {
             <React.Fragment>
               Boots of the eye <img src={eyeBoots} alt="Eye boots" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-              <Box sx={{border: 1, width: "39px", color: boots ? "black" : fire >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: boots ? "black" : fire >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: boots ? "black" : astral >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: boots ? "black" : astral >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 500
               </Box>
@@ -1578,17 +1579,17 @@ export default function UpgradesSection(props) {
             <React.Fragment>
             Master Runecrafter Boots <img src={masterBoots} alt="Master boots" height="32px" width="32px"></img>
             <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-            <Box sx={{border: 1, width: "39px", color: boots === 2 ? "black" : fire >= 2000 ? "green" : "red"}}>
+            <Box sx={{border: 1, width: "39px", color: boots === 2 ? "black" : fire >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
               <img src={fireRune} alt="Fire Rune Amount"></img>
               2000
             </Box>
 
-            <Box sx={{border: 1, width: "39px", color: boots === 2 ? "black" : law >= 2000 ? "green" : "red"}}>
+            <Box sx={{border: 1, width: "39px", color: boots === 2 ? "black" : law >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
               <img src={lawRune} alt="Law Rune Amount"></img>
               2000
             </Box>
 
-            <Box sx={{border: 1, width: "39px", color: boots === 2 ? "black" : blood >= 2000 ? "green" : "red"}}>
+            <Box sx={{border: 1, width: "39px", color: boots === 2 ? "black" : blood >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
               <img src={bloodRune} alt="Blood Rune Amount"></img>
               2000
             </Box>
@@ -1603,7 +1604,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Doubles experience when crafting fire runes. This effect lasts for the crafting of 1000 essence. You can only equip 1 pair of gloves at a time.</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={airGloves > 0 || earthGloves > 0 || waterGloves > 0 || fireGloves > 0 ? true : fire < 1000 ? true : false} onClick={() => {
               setFire(fire - 1000);
@@ -1611,7 +1612,7 @@ export default function UpgradesSection(props) {
             }}>
               Fire Gloves&nbsp; <img src={FireGloves} alt="Fire gloves" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-              <Box sx={{border: 1, width: "39px", color: airGloves > 0 || earthGloves > 0 || waterGloves > 0 || fireGloves > 0 ? "black" : fire >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: airGloves > 0 || earthGloves > 0 || waterGloves > 0 || fireGloves > 0 ? "black" : fire >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 1000
               </Box>
@@ -1625,7 +1626,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Craft {fireLvl < 4 ? ((fireLvl + 1) * 10) + "%" : "MAXED"} more fire runes.</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={fireLvl === 4 ? true :
             fireLvl === 0 ? (fire < 500 ? true : astral < 1000 ? true : false) :
@@ -1652,12 +1653,12 @@ export default function UpgradesSection(props) {
 
               {fireLvl === 0 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: fire >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: fire >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: astral >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: astral >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 1000
               </Box>
@@ -1665,12 +1666,12 @@ export default function UpgradesSection(props) {
               :
               fireLvl === 1 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: fire >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: fire >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 1000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: law >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: law >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 1000
               </Box>
@@ -1678,12 +1679,12 @@ export default function UpgradesSection(props) {
               :
               fireLvl === 2 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: fire >= 1500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: fire >= 1500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 1500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: blood >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: blood >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 2000
               </Box>
@@ -1691,12 +1692,12 @@ export default function UpgradesSection(props) {
               :
               fireLvl === 3 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: fire >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: fire >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 2000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: wrath >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: wrath >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={wrathRune} alt="Wrath Rune Amount"></img>
                 2000
               </Box>
@@ -1714,7 +1715,7 @@ export default function UpgradesSection(props) {
             <React.Fragment>
                 <Typography>Gives 50% extra experience per essence.</Typography>
                 <Typography sx={{color: "red"}}>WARNING: WILL EMPTY YOUR INVENTORY AND POUCH</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "109px", width: "250px"}} disabled={daeyalt ? true : air < 500 ? true : earth < 500 ? true : 
             fire < 500 ? true : law < 500 ? true : astral < 500 ? true : false} onClick={() => {
@@ -1731,32 +1732,32 @@ export default function UpgradesSection(props) {
             }}>
               Daeyalt Essence <img src={daeyaltEssence} alt="Daeyalt essence" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-              <Box sx={{border: 1, width: "39px", color: daeyalt ? "black" : air >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: daeyalt ? "black" : air >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: daeyalt ? "black" : earth >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: daeyalt ? "black" : earth >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={earthRune} alt="Earth Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: daeyalt ? "black" : water >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: daeyalt ? "black" : water >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={waterRune} alt="Water Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: daeyalt ? "black" : fire >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: daeyalt ? "black" : fire >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: daeyalt ? "black" : astral >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: daeyalt ? "black" : astral >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 500
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: daeyalt ? "black" : law >= 500 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: daeyalt ? "black" : law >= 500 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 500
               </Box>
@@ -1770,7 +1771,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Craft {astralLvl < 3 ? ((astralLvl + 1) * 10) + "%" : "MAXED"} more astral runes.</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={astralLvl === 3 ? true :
             astralLvl === 0 ? (astral < 1000 ? true : law < 1000 ? true : false) :
@@ -1793,12 +1794,12 @@ export default function UpgradesSection(props) {
 
               {astralLvl === 0 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: astral >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: astral >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 1000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: law >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: law >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 1000
               </Box>
@@ -1806,12 +1807,12 @@ export default function UpgradesSection(props) {
               :
               astralLvl === 1 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: astral >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: astral >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 2000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: blood >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: blood >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 2000
               </Box>
@@ -1819,12 +1820,12 @@ export default function UpgradesSection(props) {
               :
               astralLvl === 2 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: astral >= 3000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: astral >= 3000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 3000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: wrath >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: wrath >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={wrathRune} alt="Wrath Rune Amount"></img>
                 2000
               </Box>
@@ -1843,7 +1844,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Part of the Law Ethereal Outfit.</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={lawOutfit === 5 ? true : law < 3000 ? true : false} onClick={() => {
               setLaw(law - 3000);
@@ -1856,7 +1857,7 @@ export default function UpgradesSection(props) {
               <React.Fragment>Law Ethereal Boots <img src={lawBoots} alt="Law boots" height="32px" width="32px"></img></React.Fragment>}
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
 
-              <Box sx={{border: 1, width: "39px", color: law >= 3000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: law >= 3000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 3000
               </Box>
@@ -1871,7 +1872,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Gain 50% more blood runes for the next 1000 blood runes crafted (also affects xp).</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={bloodEssence > 0 ? true : water < 2000 ? true : blood < 1000 ? true : false} onClick={() => {
               setWater(water - 2000);
@@ -1881,12 +1882,12 @@ export default function UpgradesSection(props) {
               Blood Essence <img src={bloodBoost} alt="Blood essence" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
 
-              <Box sx={{border: 1, width: "39px", color: bloodEssence > 0 ? "black" : water >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: bloodEssence > 0 ? "black" : water >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={waterRune} alt="Water Rune Amount"></img>
                 2000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: bloodEssence > 0 ? "black" : blood >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: bloodEssence > 0 ? "black" : blood >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 1000
               </Box>
@@ -1900,7 +1901,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Craft {lawLvl < 2 ? ((lawLvl + 1) * 10) + "%" : "MAXED"} more law runes.</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={lawLvl === 2 ? true :
             lawLvl === 0 ? (law < 1000 ? true : blood < 2000 ? true : false) :
@@ -1919,12 +1920,12 @@ export default function UpgradesSection(props) {
 
               {lawLvl === 0 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: law >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: law >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 1000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: blood >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: blood >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 2000
               </Box>
@@ -1932,12 +1933,12 @@ export default function UpgradesSection(props) {
               :
               lawLvl === 1 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: law >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: law >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 2000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: wrath >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: wrath >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={wrathRune} alt="Wrath Rune Amount"></img>
                 2000
               </Box>
@@ -1956,7 +1957,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Part of the Blood Ethereal Outfit.</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={bloodOutfit === 5 ? true : blood < 3000 ? true : false} onClick={() => {
               setBlood(blood - 3000);
@@ -1969,7 +1970,7 @@ export default function UpgradesSection(props) {
               <React.Fragment>Blood Ethereal Boots <img src={bloodBoots} alt="Blood boots" height="32px" width="32px"></img></React.Fragment>}
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
 
-              <Box sx={{border: 1, width: "39px", color: blood >= 3000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: blood >= 3000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 3000
               </Box>
@@ -1985,7 +1986,7 @@ export default function UpgradesSection(props) {
             <React.Fragment>
                 <Typography>Gives 100% extra experience per essence.</Typography>
                 <Typography sx={{color: "red"}}>WARNING: WILL EMPTY YOUR INVENTORY AND POUCH</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "163.5px", width: "250px"}} disabled={dark ? true : air < 1000 ? true : earth < 1000 ? true : 
             fire < 1000 ? true : law < 1000 ? true : astral < 1000 ? true : blood < 1000 ? true : false} onClick={() => {
@@ -2003,37 +2004,37 @@ export default function UpgradesSection(props) {
             }}>
               Dark Essence <img src={darkEssence} alt="Dark essence" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-              <Box sx={{border: 1, width: "39px", color: dark ? "black" : air >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: dark ? "black" : air >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 1000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: dark ? "black" : earth >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: dark ? "black" : earth >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={earthRune} alt="Earth Rune Amount"></img>
                 1000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: dark ? "black" : water >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: dark ? "black" : water >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={waterRune} alt="Water Rune Amount"></img>
                 1000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: dark ? "black" : fire >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: dark ? "black" : fire >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 1000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: dark ? "black" : astral >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: dark ? "black" : astral >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 1000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: dark ? "black" : law >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: dark ? "black" : law >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 1000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: dark ? "black" : blood >= 1000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: dark ? "black" : blood >= 1000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 1000
               </Box>
@@ -2047,7 +2048,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Grants the ability to convert elemental runes into other elemental runes.<br></br>(20 runes of one type is required to turn them into another rune)</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "163.5px", width: "250px"}} disabled={elementalOffer ? true :
             (air < 5000 ? true : earth < 5000 ? true : water < 5000 ? true : fire < 5000 ? true : blood < 5000 ? true : false)} onClick={() => {
@@ -2060,27 +2061,27 @@ export default function UpgradesSection(props) {
             }}>
               Elemental Offering&nbsp; <img src={DemonOffer} alt="Elemental Offering" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-              <Box sx={{border: 1, width: "39px", color: elementalOffer ? "black" : air >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: elementalOffer ? "black" : air >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
                 5000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: elementalOffer ? "black" : earth >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: elementalOffer ? "black" : earth >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={earthRune} alt="Earth Rune Amount"></img>
                 5000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: elementalOffer ? "black" : water >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: elementalOffer ? "black" : water >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={waterRune} alt="Water Rune Amount"></img>
                 5000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: elementalOffer ? "black" : fire >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: elementalOffer ? "black" : fire >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
                 5000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: elementalOffer ? "black" : blood >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: elementalOffer ? "black" : blood >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 5000
               </Box>
@@ -2094,7 +2095,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Craft {bloodLvl < 1 ? "10%" : "MAXED"} more blood runes.</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={bloodLvl === 1 ? true :
             (blood < 2000 ? true : wrath < 2000 ? true : false)} onClick={() => {
@@ -2107,12 +2108,12 @@ export default function UpgradesSection(props) {
 
               {bloodLvl === 0 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: blood >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: blood >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 2000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: wrath >= 2000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: wrath >= 2000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={wrathRune} alt="Wrath Rune Amount"></img>
                 2000
               </Box>
@@ -2130,7 +2131,7 @@ export default function UpgradesSection(props) {
             <Tooltip title={
               <React.Fragment>
                   <Typography>Gains access to the Ourania Altar. Gives 70% extra experience per essence, however, all crafted runes are random.<br></br>Bonus is multiplicative with essence upgrades.</Typography>
-                </React.Fragment>} arrow placement="right">
+                </React.Fragment>} arrow placement="top">
                 <span style={{width: "250px", display: "block"}}>
               <Button key={"auto altar"} sx={{border: 1, color: "green", height: "163.5px", width: "250px"}} disabled={ouraniaAltar ? true : air < 5000 ? true : earth < 5000 ? true : 
               fire < 5000 ? true : law < 5000 ? true : astral < 5000 ? true : blood < 5000 ? true : wrath < 5000 ? true : false} onClick={() => {
@@ -2148,42 +2149,42 @@ export default function UpgradesSection(props) {
               }}>
                 Ourania Altar <img src={zmiAltar} alt="Ourania Altar" height="32px" width="32px"></img>
                 <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                <Box sx={{border: 1, width: "39px", color: ouraniaAltar ? "black" : air >= 5000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: ouraniaAltar ? "black" : air >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={airRune} alt="Air Rune Amount"></img>
                   5000
                 </Box>
   
-                <Box sx={{border: 1, width: "39px", color: ouraniaAltar ? "black" : earth >= 5000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: ouraniaAltar ? "black" : earth >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={earthRune} alt="Earth Rune Amount"></img>
                   5000
                 </Box>
   
-                <Box sx={{border: 1, width: "39px", color: ouraniaAltar ? "black" : water >= 5000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: ouraniaAltar ? "black" : water >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={waterRune} alt="Water Rune Amount"></img>
                   5000
                 </Box>
   
-                <Box sx={{border: 1, width: "39px", color: ouraniaAltar ? "black" : fire >= 5000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: ouraniaAltar ? "black" : fire >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={fireRune} alt="Fire Rune Amount"></img>
                   5000
                 </Box>
   
-                <Box sx={{border: 1, width: "39px", color: ouraniaAltar ? "black" : astral >= 5000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: ouraniaAltar ? "black" : astral >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={astralRune} alt="Astral Rune Amount"></img>
                   5000
                 </Box>
   
-                <Box sx={{border: 1, width: "39px", color: ouraniaAltar ? "black" : law >= 5000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: ouraniaAltar ? "black" : law >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={lawRune} alt="Law Rune Amount"></img>
                   5000
                 </Box>
   
-                <Box sx={{border: 1, width: "39px", color: ouraniaAltar ? "black" : blood >= 5000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: ouraniaAltar ? "black" : blood >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={bloodRune} alt="Blood Rune Amount"></img>
                   5000
                 </Box>
   
-                <Box sx={{border: 1, width: "39px", color: ouraniaAltar ? "black" : wrath >= 5000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: ouraniaAltar ? "black" : wrath >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={wrathRune} alt="Wrath Rune Amount"></img>
                   5000
                 </Box>
@@ -2199,7 +2200,7 @@ export default function UpgradesSection(props) {
               <Tooltip title={
             <React.Fragment>
                 <Typography>Grants the ability to convert catalytic runes into other catalytic runes.<br></br>(20 runes of one type is required to turn them into another rune)</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "109px", width: "250px"}} disabled={catalyticOffer ? true :
             (astral < 5000 ? true : law < 5000 ? true : blood < 5000 ? true : wrath < 5000 ? true : false)} onClick={() => {
@@ -2211,22 +2212,22 @@ export default function UpgradesSection(props) {
             }}>
               Catalytic Offering&nbsp; <img src={SinisterOffer} alt="Catalytic Offering" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-              <Box sx={{border: 1, width: "39px", color: catalyticOffer ? "black" : astral >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: catalyticOffer ? "black" : astral >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 5000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: catalyticOffer ? "black" : law >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: catalyticOffer ? "black" : law >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 5000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: catalyticOffer ? "black" : blood >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: catalyticOffer ? "black" : blood >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 5000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: catalyticOffer ? "black" : wrath >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: catalyticOffer ? "black" : wrath >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={wrathRune} alt="Wrath Rune Amount"></img>
                 5000
               </Box>
@@ -2240,7 +2241,7 @@ export default function UpgradesSection(props) {
               <Tooltip title={
             <React.Fragment>
                 <Typography>Craft {wrathLvl < 1 ? "10%" : "MAXED"} more wrath runes.</Typography>
-              </React.Fragment>} arrow placement="right">
+              </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "109px", width: "250px"}} disabled={wrathLvl === 1 ? true :
             (astral < 5000 ? true : law < 5000 ? true : blood < 5000 ? true : wrath < 5000 ? true : false)} onClick={() => {
@@ -2255,22 +2256,22 @@ export default function UpgradesSection(props) {
 
               {wrathLvl === 0 ?
               <React.Fragment>
-              <Box sx={{border: 1, width: "39px", color: astral >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: astral >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={astralRune} alt="Astral Rune Amount"></img>
                 5000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: law >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: law >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={lawRune} alt="Law Rune Amount"></img>
                 5000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: blood >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: blood >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={bloodRune} alt="Blood Rune Amount"></img>
                 5000
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: wrath >= 5000 ? "green" : "red"}}>
+              <Box sx={{border: 1, width: "39px", color: wrath >= 5000 ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={wrathRune} alt="Wrath Rune Amount"></img>
                 5000
               </Box>
@@ -2289,7 +2290,7 @@ export default function UpgradesSection(props) {
               <Tooltip title={
               <React.Fragment>
                   <Typography>Part of the Wrath Ethereal Outfit.</Typography>
-                </React.Fragment>} arrow placement="right">
+                </React.Fragment>} arrow placement="top">
                 <span style={{width: "250px", display: "block"}}>
               <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={wrathOutfit === 5 ? true : wrath < 3000 ? true : false} onClick={() => {
                 setWrath(wrath - 3000);
@@ -2302,7 +2303,7 @@ export default function UpgradesSection(props) {
                 <React.Fragment>Wrath Ethereal Boots <img src={wrathBoots} alt="Wrath boots" height="32px" width="32px"></img></React.Fragment>}
                 <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
 
-                <Box sx={{border: 1, width: "39px", color: wrath >= 3000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: wrath >= 3000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={wrathRune} alt="Wrath Rune Amount"></img>
                   3000
                 </Box>
@@ -2319,7 +2320,7 @@ export default function UpgradesSection(props) {
               <Tooltip title={
               <React.Fragment>
                   <Typography>A powerful outfit piece created from the combined powers of all 3 ethereal outfits.</Typography>
-                </React.Fragment>} arrow placement="right">
+                </React.Fragment>} arrow placement="top">
                 <span style={{width: "250px", display: "block"}}>
               <Button key={"auto altar"} sx={{border: 1, color: "green", height: (infinityOutfit === 0 || infinityOutfit === 2) ? "109px" : "163.5px", width: "250px"}} disabled={infinityOutfit === 5 ? true : law < 3000 ? true : blood < 3000 ? true : wrath < 3000 ? true : false} onClick={() => {
                 setLaw(law - 3000);
@@ -2336,17 +2337,17 @@ export default function UpgradesSection(props) {
 
               {infinityOutfit === 0 ?
                 <React.Fragment>
-                  <Box sx={{border: 1, height: "54.5px", color: "green"}}>
+                  <Box sx={{border: 1, height: "54.5px", color: "#3fd35f"}}>
                     <img src={lawHead} alt="Law Head" height="32px"></img>
                     <br></br>
                     1
                   </Box>
-                  <Box sx={{border: 1, height: "54.5px", color: "green"}}>
+                  <Box sx={{border: 1, height: "54.5px", color: "#3fd35f"}}>
                     <img src={bloodHead} alt="Blood Head" height="32px"></img>
                     <br></br>
                     1
                   </Box>
-                  <Box sx={{border: 1, height: "54.5px", color: "green"}}>
+                  <Box sx={{border: 1, height: "54.5px", color: "#3fd35f"}}>
                     <img src={wrathHead} alt="Wrath Head" height="32px"></img>
                     <br></br>1
                   </Box>
@@ -2354,17 +2355,17 @@ export default function UpgradesSection(props) {
                 :
               infinityOutfit === 1 ? 
                 <React.Fragment>
-                  <Box sx={{border: 1, height: "54.5px", color: "green"}}>
+                  <Box sx={{border: 1, height: "54.5px", color: "#3fd35f"}}>
                     <img src={lawTop} alt="Law Top" height="32px" width="32px"></img>
                     <br></br>
                     1
                   </Box>
-                  <Box sx={{border: 1, height: "54.5px", color: "green"}}>
+                  <Box sx={{border: 1, height: "54.5px", color: "#3fd35f"}}>
                     <img src={bloodTop} alt="Blood Top" height="32px" width="32px"></img>
                     <br></br>
                     1
                   </Box>
-                  <Box sx={{border: 1, height: "54.5px", color: "green"}}>
+                  <Box sx={{border: 1, height: "54.5px", color: "#3fd35f"}}>
                     <img src={wrathTop} alt="Wrath Top" height="32px" width="32px"></img>
                     <br></br>
                     1
@@ -2373,17 +2374,17 @@ export default function UpgradesSection(props) {
                 :
               infinityOutfit === 2 ?
                 <React.Fragment>
-                  <Box sx={{border: 1, height: "54.5px", color: "green"}}>
+                  <Box sx={{border: 1, height: "54.5px", color: "#3fd35f"}}>
                     <img src={lawBottom} alt="Law Bottom" height="32px" width="20px"></img>
                     <br></br>
                     1
                   </Box>
-                  <Box sx={{border: 1, height: "54.5px", color: "green"}}>
+                  <Box sx={{border: 1, height: "54.5px", color: "#3fd35f"}}>
                     <img src={bloodBottom} alt="Blood Bottom" height="32px" width="20px"></img>
                     <br></br>
                     1
                   </Box>
-                  <Box sx={{border: 1, height: "54.5px", color: "green"}}>
+                  <Box sx={{border: 1, height: "54.5px", color: "#3fd35f"}}>
                     <img src={wrathBottom} alt="Wrath Bottom" height="32px" width="20px"></img>
                     <br></br>
                     1
@@ -2392,17 +2393,17 @@ export default function UpgradesSection(props) {
                 :
               infinityOutfit === 3 ?
                 <React.Fragment>
-                  <Box sx={{border: 1, height: "54.5px", color: "green"}}>
+                  <Box sx={{border: 1, height: "54.5px", color: "#3fd35f"}}>
                     <img src={lawHands} alt="Law Hands" height="32px"></img>
                     <br></br>
                     1
                   </Box>
-                  <Box sx={{border: 1, height: "54.5px", color: "green"}}>
+                  <Box sx={{border: 1, height: "54.5px", color: "#3fd35f"}}>
                     <img src={bloodHands} alt="Blood Hands" height="32px"></img>
                     <br></br>
                     1
                   </Box>
-                  <Box sx={{border: 1, height: "54.5px", color: "green"}}>
+                  <Box sx={{border: 1, height: "54.5px", color: "#3fd35f"}}>
                     <img src={wrathHands} alt="Wrath Hands" height="32px"></img>
                     <br></br>
                     1
@@ -2411,17 +2412,17 @@ export default function UpgradesSection(props) {
                 :
               infinityOutfit === 4 ?
                 <React.Fragment>
-                  <Box sx={{border: 1, height: "54.5px", color: "green"}}>
+                  <Box sx={{border: 1, height: "54.5px", color: "#3fd35f"}}>
                     <img src={lawBoots} alt="Law Boots" height="32px" width="32px"></img>
                     <br></br>
                     1
                   </Box>
-                  <Box sx={{border: 1, height: "54.5px", color: "green"}}>
+                  <Box sx={{border: 1, height: "54.5px", color: "#3fd35f"}}>
                     <img src={bloodBoots} alt="Blood Boots" height="32px" width="32px"></img>
                     <br></br>
                     1
                   </Box>
-                  <Box sx={{border: 1, height: "54.5px", color: "green"}}>
+                  <Box sx={{border: 1, height: "54.5px", color: "#3fd35f"}}>
                     <img src={wrathBoots} alt="Wrath Boots" height="32px" width="32px"></img>
                     <br></br>
                     1
@@ -2430,17 +2431,17 @@ export default function UpgradesSection(props) {
                 :
                 ""}
 
-                <Box sx={{border: 1, width: "39px", color: law >= 3000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: law >= 3000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={lawRune} alt="Law Rune Amount"></img>
                   3000
                 </Box>
 
-                <Box sx={{border: 1, width: "39px", color: blood >= 3000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: blood >= 3000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={bloodRune} alt="Blood Rune Amount"></img>
                   3000
                 </Box>
 
-                <Box sx={{border: 1, width: "39px", color: wrath >= 3000 ? "green" : "red"}}>
+                <Box sx={{border: 1, width: "39px", color: wrath >= 3000 ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={wrathRune} alt="Wrath Rune Amount"></img>
                   3000
                 </Box>
@@ -2459,14 +2460,21 @@ export default function UpgradesSection(props) {
     return (
         <ThemeProvider theme={theme}>
             <Box sx={{paddingBottom: "15px", mx: "auto", marginRight: autoaltar ? "0.5%" : "auto", marginLeft: "0.5%"}}>
-                <Button variant="contained" color="upgrade" onClick={toggleDrawer(true)}>Upgrades</Button>
-                <SwipeableDrawer
-                anchor="left"
+                <Button variant="contained" color="upgrade" className="osrs-button" onClick={toggleDrawer(true)}>Upgrades</Button>
+                <Dialog
                 open={state}
                 onClose={toggleDrawer(false)}
-                onOpen={toggleDrawer(true)}>
-                    {list("left")}
-                </SwipeableDrawer>
+                maxWidth={false}
+                PaperProps={{ className: "osrs-shop" }}>
+                    <div className="shop-titlebar">
+                        <span className="shop-title">Runecrafting Supplies</span>
+                        <IconButton className="shop-close" onClick={toggleDrawer(false)} aria-label="Close shop" size="small"><CloseIcon fontSize="small" /></IconButton>
+                    </div>
+                    <div className="shop-body">
+                        {list("left")}
+                    </div>
+                    <div className="shop-footer">Click an item to buy it. Hover over an item to see what it does.</div>
+                </Dialog>
             </Box>
         </ThemeProvider>
     )

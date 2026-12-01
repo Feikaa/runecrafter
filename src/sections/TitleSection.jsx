@@ -10,13 +10,13 @@ export default function TitleSection(props) {
     const mode = props.mode;
 
     return (
-        <Box sx={{ fontFamily: 'Runescape', fontSize: '50px' }}>Runecrafter&nbsp;
+        <Box className="title">Runecrafter
         <Tooltip title={
             <React.Fragment>
-                <Typography>{mode === "normal" ? <font color="orange">Normal Mode</font> : mode === "zmi" ? <font color="black">Permanent ZMI Mode</font> : mode === "ironman" ? <font color="white">Ironman Mode</font> : ""}</Typography>
+                <Typography>{mode === "normal" ? <font color="orange">Normal Mode</font> : mode === "zmi" ? <font color="#8f8fff">Permanent ZMI Mode</font> : mode === "ironman" ? <font color="white">Ironman Mode</font> : ""}</Typography>
             </React.Fragment>
             } placement="right">
-            <img src={mode === "normal" ? normalMode : mode === "zmi" ? zmiAltar : mode === "ironman" ? ironLogo : ""} alt="ZMI Mode" height="32px" width="32px"></img>
+            <img src={mode === "normal" ? normalMode : mode === "zmi" ? zmiAltar : mode === "ironman" ? ironLogo : ""} alt="Game mode" height="32px" width="32px"></img>
         </Tooltip>
         </Box>
     )

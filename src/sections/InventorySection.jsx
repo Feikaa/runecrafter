@@ -1,13 +1,12 @@
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, FormControl, FormControlLabel, Grid, IconButton, Radio, RadioGroup } from "@mui/material";
+import { Box, Button, Dialog, DialogContent, DialogContentText, DialogTitle, Tooltip, Typography } from "@mui/material";
 import "../styles/InventorySection.scss";
 // import Item from "../class/Item.jsx";
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import pouch1 from "../icons/pouch1.png";
 import pouch2 from "../icons/pouch2.png";
 import pouch3 from "../icons/pouch3.png";
 import pouch4 from "../icons/pouch4.png";
 import pouch5 from "../icons/pouch5.png";
-import Item from "../class/Item";
 import Battlestaff from "../icons/battlestaff.png";
 import Bloodessence from "../icons/blood_essence.png";
 import AirGloves from "../icons/air_gloves.png";
@@ -94,14 +93,6 @@ export default function InventorySection(props) {
     const elementalOffer = props.elementalOffer;
     const catalyticOffer = props.catalyticOffer;
 
-    const [width, setWidth] = useState(0);
-
-    useEffect(() => {
-        updateDimensions();
-        window.addEventListener("resize", updateDimensions);
-        
-        return () => window.removeEventListener("resize", updateDimensions);
-    }, [])
 
     const [openE, setOpenE] = useState(false);
     const [openC, setOpenC] = useState(false);
@@ -193,10 +184,6 @@ export default function InventorySection(props) {
         setOpenR(false);
     }
 
-    const updateDimensions = () => {
-        const width = window.innerWidth;
-        setWidth(width);
-    }
 
     const getMax = (elem) => {
         if (elem === "air") {
@@ -214,38 +201,41 @@ export default function InventorySection(props) {
     const [amount, setAmount] = useState(0);
     const [offer, setOffer] = useState("");
     
+    const hasPouch = pouch || lawOutfit === 5 || bloodOutfit === 5 || wrathOutfit === 5;
+    const extras = [
+        battlestaff > 0 && { key: "staff", icon: Battlestaff, label: "Battlestaves", count: battlestaff },
+        hasPouch && { key: "pouch", icon: pouchList[Math.max(0, pouch - 1)], label: "Essence in pouches", count: extra },
+        airGloves > 0 && { key: "airgloves", icon: AirGloves, label: "Air gloves charges", count: airGloves },
+        earthGloves > 0 && { key: "earthgloves", icon: EarthGloves, label: "Earth gloves charges", count: earthGloves },
+        waterGloves > 0 && { key: "watergloves", icon: WaterGloves, label: "Water gloves charges", count: waterGloves },
+        fireGloves > 0 && { key: "firegloves", icon: FireGloves, label: "Fire gloves charges", count: fireGloves },
+        bloodEssence > 0 && { key: "bloodessence", icon: Bloodessence, label: "Blood essence charges", count: bloodEssence },
+        ringofElements && { key: "ring", icon: ringCharge > 0 ? RingCharged : Ring, label: "Ring of the Elements - click to charge", count: ringCharge, onClick: handleClickOpenR, color: ringCharge > 0 ? "#00ff80" : "#ff4040" },
+        elementalOffer && { key: "eoffer", icon: ElementalOffer, label: "Demonic offering - convert elemental runes", onClick: handleClickOpenE },
+        catalyticOffer && { key: "coffer", icon: CatalyticOffer, label: "Sinister offering - convert catalytic runes", onClick: handleClickOpenC },
+    ].filter(Boolean);
+
     return (
         <React.Fragment>
-        <Box className="inventory" height={width > 1110 ? "386px !important" : "50px !important"} top={width > 1110 ? "" : 0} width="252px" position={width > 1110 ? "fixed" : "absolute"} sx={{fontSize: "25px", textAlign: "right" }}>
-            {battlestaff > 0 ? <img src={Battlestaff} style={{textAlign: "left !important"}} alt="Battlestaves" width="48px" height="48px"></img> : ""}
-            {battlestaff > 0 ? " x" + battlestaff : ""}
-            {pouch ? <img src={pouchList[pouch - 1]} style={{textAlign: ""}} alt="Essence Pouch" width="48px" height="48px"></img> : (lawOutfit === 5 || bloodOutfit === 5 || wrathOutfit === 5) ? <img src={pouchList[0]} style={{textAlign: ""}} alt="Essence Pouch" width="48px" height="48px"></img> : ""}
-            {pouch || ((lawOutfit === 5 || bloodOutfit === 5 || wrathOutfit === 5)) ? " x" + extra : ""}
-            {airGloves > 0 ? <div style={{textAlign: "", marginTop: "-100px"}}><img src={AirGloves} alt="Air Gloves" width="48px" height="48px"></img> x{airGloves}</div> : ""}
-            {earthGloves > 0 ? <div style={{textAlign: "", marginTop: "-100px"}}><img src={EarthGloves} alt="Earth Gloves" width="48px" height="48px"></img> x{earthGloves}</div> : ""}
-            {waterGloves > 0 ? <div style={{textAlign: "", marginTop: "-100px"}}><img src={WaterGloves} alt="Water Gloves" width="48px" height="48px"></img> x{waterGloves}</div> : ""}
-            {fireGloves > 0 ? <div style={{textAlign: "", marginTop: "-100px"}}><img src={FireGloves} alt="Fire Gloves" width="48px" height="48px"></img> x{fireGloves}</div> : ""}
-            {bloodEssence > 0 ? <div style={{textAlign: "", marginTop: "-100px"}}><img src={Bloodessence} alt="Blood Essence" width="48px" height="48px"></img> x{bloodEssence}</div> : ""}
-            {ringofElements > 0 ? <div style={{textAlign: "", marginTop: "-100px", color: ringCharge === 0 ? "red" : "green"}}><Button color="secondary" variant="contained" onClick={handleClickOpenR}>Charge</Button>&nbsp;&nbsp;<img src={ringCharge > 0 ? RingCharged : Ring} alt="Ring of the elements" width="48px" height="48px"></img> x{ringCharge}</div> : ""}
-            {width > 1110 ?
-            <Box className="inventory" sx={{backgroundColor: "black"}}>
-                {inventory}
-            </Box>
-            : <Item item="rune_essence"></Item>}
-            {width < 1110 ? " x" + inventory.length : ""}
-        </Box>
-        <Box className="inventory" height={width > 1110 ? "386px !important" : "50px !important"} top={width > 1110 ? "" : 0} width="252px" position={width > 1110 ? "fixed" : "absolute"} sx={{fontSize: "25px", textAlign: "right" }}>
-            {elementalOffer ? <IconButton style={{textAlign: "", marginRight: "252px", marginTop: "262px", minHeight: "48px"}} onClick={() => {
-                handleClickOpenE();
-            }} color="success">
-                <img src={ElementalOffer} style={{textAlign: ""}} alt="Elemental Offer" width="48px" height="48px"></img>
-            </IconButton> : ""}
-            {catalyticOffer ? <IconButton style={{textAlign: "", marginRight: "252px", minHeight: "48px"}} onClick={() => {
-                handleClickOpenC();
-            }} color="success">
-                <img src={CatalyticOffer} style={{textAlign: "", marginTop: elementalOffer ? "" : "326px"}} alt="Catalytic Offer" width="48px" height="48px"></img>
-            </IconButton> : ""}
-
+        <div className="inventory-panel">
+            {extras.length > 0 ?
+            <div className="inventory-extras">
+                {extras.map((x) => (
+                    <Tooltip key={x.key} arrow placement="left" title={<Typography>{x.label}{x.count !== undefined ? ": " + x.count.toLocaleString() : ""}</Typography>}>
+                        <div className={"inv-slot" + (x.onClick ? " clickable" : "")} onClick={x.onClick}>
+                            <img src={x.icon} alt={x.label}></img>
+                            {x.count !== undefined ? <span className="inv-count" style={{ color: x.color || "#ffff00" }}>{x.count.toLocaleString()}</span> : ""}
+                        </div>
+                    </Tooltip>
+                ))}
+            </div> : ""}
+            <div className="inventory-grid">
+                {Array.from({ length: 28 }, (_, i) => (
+                    <div key={i} className="inv-slot">{inventory[i] || ""}</div>
+                ))}
+            </div>
+        </div>
+        <Box>
             <Dialog open={openE} onClose={handleCloseE}>
                 <DialogTitle>Convert Elemental Runes</DialogTitle>
                 <DialogContent>

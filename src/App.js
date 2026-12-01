@@ -10,752 +10,149 @@ import ChooseSectionCombo from "./sections/ChooseSectionCombo";
 import PrestigeSection from "./sections/PrestigeSection";
 import ModeSection from "./sections/ModeSection";
 import './App.css';
-import React, { useEffect, useState } from 'react';
-import { Grid, Button, Dialog, DialogTitle, DialogContent, DialogActions, DialogContentText, createTheme, ThemeProvider, IconButton, FormLabel, RadioGroup, FormControl, FormControlLabel, Radio } from "@mui/material";
+import React, { useEffect, useRef, useState } from 'react';
+import { Grid, Button, Dialog, DialogTitle, DialogContent, DialogActions, DialogContentText, createTheme, ThemeProvider, IconButton, FormLabel, RadioGroup, FormControl, FormControlLabel, Radio, TextField, Tooltip } from "@mui/material";
 import Item from "./class/Item";
 import useInterval from "react-useinterval";
 import {ToastContainer, toast} from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import VolumeUpIcon from '@mui/icons-material/VolumeUp';
 import VolumeOffIcon from '@mui/icons-material/VolumeOff';
+import SaveIcon from '@mui/icons-material/Save';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import FileUploadIcon from '@mui/icons-material/FileUpload';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import zmiIcon from "./icons/zmi.ico";
 import ironmanIcon from "./icons/ironman.ico";
+import { loadValue, isSaveSkipped, reloadWithoutSaving } from "./util";
+
+// Autosave every 30 seconds (it also saves whenever the tab is hidden or closed).
+const AUTOSAVE_MS = 30000;
+const SAVE_PREFIX = "runecrafter-save:";
 
 function App() {
 
-  const [currentToast, setCurrentToast] = useState([]);
-
-  const notify = () => {
-    if (currentToast.length < 1) {
-      const id = toast.success("Progress Saved!", {
-        position: "top-right",
-        pauseOnFocusLoss: false,
-        pauseOnHover: false,
-        autoClose: 2000,
-        onClose: () => {setCurrentToast([]);}
-      });
-      setCurrentToast([id]);
-    }
+  const notify = (message, type = "success") => {
+    toast[type](message, {
+      toastId: "save-" + message,
+      position: "top-right",
+      pauseOnFocusLoss: false,
+      pauseOnHover: false,
+      autoClose: 2000,
+    });
   }
 
   // Modes
-  const [mode, setMode] = useState(() => {
-    const saved = localStorage.getItem("mode");
-    return saved || "normal"
-  })
+  const [mode] = useState(() => localStorage.getItem("mode") || "normal");
+  const suffix = mode === "normal" ? "" : mode;
+  const load = (key, fallback) => loadValue(key, suffix, fallback);
 
   const [inventory, setInventory] = useState(() => {
-    var inv = []
-    if (mode === "normal") {
-      for (var i = 0; i < JSON.parse(localStorage.getItem("inventory")); i++) {
-        inv = [...inv, (<Item item={localStorage.getItem("essenceType")} />)]
-      }
-    } else {
-      for (var i = 0; i < JSON.parse(localStorage.getItem("inventory" + mode)); i++) {
-        inv = [...inv, (<Item item={localStorage.getItem("essenceType" + mode)} />)]
-      }
-    }
-    return inv || []
+    const count = Math.min(28, Number(load("inventory", 0)) || 0);
+    const type = load("essenceType", "rune_essence");
+    return Array.from({ length: count }, (_, i) => <Item key={i} item={type} />);
   });
-  const [progress, setProgress] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("progress");
-    } else {
-      saved = localStorage.getItem("progress" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [lvl, setLvl] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("lvl");
-    } else {
-      saved = localStorage.getItem("lvl" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 1
-  });
-  const [prestige, setPrestige] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("prestige");
-    } else {
-      saved = localStorage.getItem("prestige" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  })
-  const [pBoost, setPBoost] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("pBoost");
-    } else {
-      saved = localStorage.getItem("pBoost" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  })
-  const [xp, setXp] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("xp");
-    } else {
-      saved = localStorage.getItem("xp" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [totalxp, setTotalxp] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("totalxp");
-    } else {
-      saved = localStorage.getItem("totalxp" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0;
-  })
-  const [nextxp, setNextxp] = useState(() => {
-    var sum = 0;
-    for (var i = 1; i < lvl+1; i++) {
-        sum += Math.floor(i + 300 * Math.pow(2, i/7));
-    }
-    return sum
-  })
+  const [progress, setProgress] = useState(() => load("progress", 0));
+  const [lvl, setLvl] = useState(() => load("lvl", 1));
+  const [prestige] = useState(() => load("prestige", 0));
+  const [pBoost] = useState(() => load("pBoost", 0));
+  const [xp, setXp] = useState(() => load("xp", 0));
+  const [totalxp, setTotalxp] = useState(() => load("totalxp", 0));
+  const [nextxp, setNextxp] = useState(0);
 
-  const [air, setAir] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("air");
-    } else {
-      saved = localStorage.getItem("air" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [earth, setEarth] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("earth");
-    } else {
-      saved = localStorage.getItem("earth" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [water, setWater] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("water");
-    } else {
-      saved = localStorage.getItem("water" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  })
-  const [fire, setFire] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("fire");
-    } else {
-      saved = localStorage.getItem("fire" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [astral, setAstral] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("astral");
-    } else {
-      saved = localStorage.getItem("astral" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [law, setLaw] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("law");
-    } else {
-      saved = localStorage.getItem("law" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [blood, setBlood] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("blood");
-    } else {
-      saved = localStorage.getItem("blood" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [wrath, setWrath] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("wrath");
-    } else {
-      saved = localStorage.getItem("wrath" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
+  const [air, setAir] = useState(() => load("air", 0));
+  const [earth, setEarth] = useState(() => load("earth", 0));
+  const [water, setWater] = useState(() => load("water", 0));
+  const [fire, setFire] = useState(() => load("fire", 0));
+  const [astral, setAstral] = useState(() => load("astral", 0));
+  const [law, setLaw] = useState(() => load("law", 0));
+  const [blood, setBlood] = useState(() => load("blood", 0));
+  const [wrath, setWrath] = useState(() => load("wrath", 0));
 
-  const [elemental, setElemental] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("elemental");
-    } else {
-      saved = localStorage.getItem("elemental" + mode);
-    }
-    const value = JSON.parse(saved)
-    return value || 0
-  })
-  const [catalytic, setCatalytic] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("catalytic");
-    } else {
-      saved = localStorage.getItem("catalytic" + mode);
-    }
-    const value = JSON.parse(saved)
-    return value || 0
-  })
+  const [elemental, setElemental] = useState(() => load("elemental", 0));
+  const [catalytic, setCatalytic] = useState(() => load("catalytic", 0));
 
   const [runename, setRunename] = useState('none');
-  const [extra, setExtra] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("extra");
-    } else {
-      saved = localStorage.getItem("extra" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
+  const [extra, setExtra] = useState(() => load("extra", 0));
 
-  const [autoclick, setAutoclick] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("autoclick");
-    } else {
-      saved = localStorage.getItem("autoclick" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [airLvl, setAirLvl] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("airlvl");
-    } else {
-      saved = localStorage.getItem("airlvl" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [earthLvl, setEarthLvl] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("earthlvl");
-    } else {
-      saved = localStorage.getItem("earthlvl" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [waterLvl, setWaterLvl] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("waterlvl");
-    } else {
-      saved = localStorage.getItem("waterlvl" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [fireLvl, setFireLvl] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("firelvl");
-    } else {
-      saved = localStorage.getItem("firelvl" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [astralLvl, setAstralLvl] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("astrallvl");
-    } else {
-      saved = localStorage.getItem("astrallvl" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [lawLvl, setLawLvl] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("lawlvl");
-    } else {
-      saved = localStorage.getItem("lawlvl" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [bloodLvl, setBloodLvl] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("bloodlvl");
-    } else {
-      saved = localStorage.getItem("bloodlvl" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [wrathLvl, setWrathLvl] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("wrathlvl");
-    } else {
-      saved = localStorage.getItem("wrathlvl" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [autoaltar, setAutoaltar] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("autoaltar");
-    } else if (mode === "zmi") {
-      saved = 0;
-    } else {
-      saved = localStorage.getItem("autoaltar" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [pouch, setPouch] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("pouch");
-    } else {
-      saved = localStorage.getItem("pouch" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  });
-  const [essenceType, setEssenceType] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("essenceType");
-    } else {
-      saved = localStorage.getItem("essenceType" + mode);
-    }
-    return saved || "rune_essence"
-  });
-  const [daeyalt, setDaeyalt] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("daeyalt");
-    } else {
-      saved = localStorage.getItem("daeyalt" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  });
-  const [dark, setDark] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("dark");
-    } else {
-      saved = localStorage.getItem("dark" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  });
+  const [autoclick, setAutoclick] = useState(() => load("autoclick", 0));
+  const [airLvl, setAirLvl] = useState(() => load("airlvl", 0));
+  const [earthLvl, setEarthLvl] = useState(() => load("earthlvl", 0));
+  const [waterLvl, setWaterLvl] = useState(() => load("waterlvl", 0));
+  const [fireLvl, setFireLvl] = useState(() => load("firelvl", 0));
+  const [astralLvl, setAstralLvl] = useState(() => load("astrallvl", 0));
+  const [lawLvl, setLawLvl] = useState(() => load("lawlvl", 0));
+  const [bloodLvl, setBloodLvl] = useState(() => load("bloodlvl", 0));
+  const [wrathLvl, setWrathLvl] = useState(() => load("wrathlvl", 0));
+  const [autoaltar, setAutoaltar] = useState(() => mode === "zmi" ? 0 : load("autoaltar", 0));
+  const [pouch, setPouch] = useState(() => load("pouch", 0));
+  const [essenceType, setEssenceType] = useState(() => load("essenceType", "rune_essence"));
+  const [daeyalt, setDaeyalt] = useState(() => load("daeyalt", false));
+  const [dark, setDark] = useState(() => load("dark", false));
 
-  const [hat, setHat] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("hat");
-    } else {
-      saved = localStorage.getItem("hat" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  })
-  const [top, setTop] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("top");
-    } else {
-      saved = localStorage.getItem("top" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  })
-  const [bottom, setBottom] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("bottom");
-    } else {
-      saved = localStorage.getItem("bottom" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  })
-  const [boots, setBoots] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("boots");
-    } else {
-      saved = localStorage.getItem("boots" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  })
-  const [airGloves, setAirGloves] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("airgloves");
-    } else {
-      saved = localStorage.getItem("airgloves" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0;
-  })
-  const [earthGloves, setEarthGloves] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("earthgloves");
-    } else {
-      saved = localStorage.getItem("earthgloves" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0;
-  })
-  const [waterGloves, setWaterGloves] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("watergloves");
-    } else {
-      saved = localStorage.getItem("watergloves" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0;
-  })
-  const [fireGloves, setFireGloves] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("firegloves");
-    } else {
-      saved = localStorage.getItem("firegloves" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0;
-  })
-  const [bloodEssence, setBloodEssence] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("bloodEssence");
-    } else {
-      saved = localStorage.getItem("bloodEssence" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0;
-  })
-  const [lawOutfit, setLawOutfit] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("lawoutfit");
-    } else {
-      saved = localStorage.getItem("lawoutfit" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  })
-  const [bloodOutfit, setBloodOutfit] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("bloodoutfit");
-    } else {
-      saved = localStorage.getItem("bloodoutfit" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  })
-  const [wrathOutfit, setWrathOutfit] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("wrathoutfit");
-    } else {
-      saved = localStorage.getItem("wrathoutfit" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  })
-  const [infinityOutfit, setInfinityOutfit] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("infinityoutfit");
-    } else {
-      saved = localStorage.getItem("infinityoutfit" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  })
-  const [battlestaff, setBattlestaff] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("battlestaff");
-    } else {
-      saved = localStorage.getItem("battlestaff" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  })
-  const [timer, setTimer] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("timer");
-    } else {
-      saved = localStorage.getItem("timer" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  })
-  const [ouraniaAltar, setOuraniaAltar] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("ouraniaAltar");
-    } else if (mode === "zmi") {
-      saved = true;
-    } else {
-      saved = localStorage.getItem("ouraniaAltar" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  })
-  const [elementalOffer, setElementalOffer] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("elementaloffer");
-    } else {
-      saved = localStorage.getItem("elementaloffer" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  })
-  const [catalyticOffer, setCatalyticOffer] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("catalyticoffer");
-    } else {
-      saved = localStorage.getItem("catalyticoffer" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  })
+  const [hat, setHat] = useState(() => load("hat", 0));
+  const [top, setTop] = useState(() => load("top", 0));
+  const [bottom, setBottom] = useState(() => load("bottom", 0));
+  const [boots, setBoots] = useState(() => load("boots", 0));
+  const [airGloves, setAirGloves] = useState(() => load("airgloves", 0));
+  const [earthGloves, setEarthGloves] = useState(() => load("earthgloves", 0));
+  const [waterGloves, setWaterGloves] = useState(() => load("watergloves", 0));
+  const [fireGloves, setFireGloves] = useState(() => load("firegloves", 0));
+  const [bloodEssence, setBloodEssence] = useState(() => load("bloodEssence", 0));
+  const [lawOutfit, setLawOutfit] = useState(() => load("lawoutfit", 0));
+  const [bloodOutfit, setBloodOutfit] = useState(() => load("bloodoutfit", 0));
+  const [wrathOutfit, setWrathOutfit] = useState(() => load("wrathoutfit", 0));
+  const [infinityOutfit, setInfinityOutfit] = useState(() => load("infinityoutfit", 0));
+  const [battlestaff, setBattlestaff] = useState(() => load("battlestaff", 0));
+  const [timer, setTimer] = useState(() => load("timer", 0));
+  const [ouraniaAltar, setOuraniaAltar] = useState(() => mode === "zmi" ? true : load("ouraniaaltar", false));
+  const [elementalOffer, setElementalOffer] = useState(() => load("elementaloffer", false));
+  const [catalyticOffer, setCatalyticOffer] = useState(() => load("catalyticoffer", false));
 
   // Prestige Upgrades
-  const [runecraftCape, setRunecraftCape] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("runecraftcape");
-    } else {
-      saved = localStorage.getItem("runecraftcape" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  })
-  const [combination, setCombination] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("combination");
-    } else if (mode === "zmi") {
-      saved = false;
-    } else {
-      saved = localStorage.getItem("combination" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  })
-  const [ringofElements, setRingofElements] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("ringoftheelements");
-    } else {
-      saved = localStorage.getItem("ringoftheelements" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  })
-  const [ringCharge, setRingCharge] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("ringcharge");
-    } else {
-      saved = localStorage.getItem("ringcharge" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  })
-  const [smashing, setSmashing] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("smashing");
-    } else {
-      saved = localStorage.getItem("smashing" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value || 0
-  })
-  const [primordial, setPrimordial] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("primordial");
-    } else {
-      saved = localStorage.getItem("primordial" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  })
-  const [pegasian, setPegasian] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("pegasian");
-    } else {
-      saved = localStorage.getItem("pegasian" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  })
-  const [eternal, setEternal] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("eternal");
-    } else {
-      saved = localStorage.getItem("eternal" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  })
-  const [airOrb, setAirOrb] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("airorb");
-    } else {
-      saved = localStorage.getItem("airorb" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  })
-  const [earthOrb, setEarthOrb] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("earthorb");
-    } else {
-      saved = localStorage.getItem("earthorb" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  })
-  const [waterOrb, setWaterOrb] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("waterorb");
-    } else {
-      saved = localStorage.getItem("waterorb" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  })
-  const [fireOrb, setFireOrb] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("fireorb");
-    } else {
-      saved = localStorage.getItem("fireorb" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  })
-  const [astralOrb, setAstralOrb] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("astralorb");
-    } else {
-      saved = localStorage.getItem("astralorb" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  })
-  const [lawOrb, setLawOrb] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("laworb");
-    } else {
-      saved = localStorage.getItem("laworb" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  })
-  const [bloodOrb, setBloodOrb] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("bloodorb");
-    } else {
-      saved = localStorage.getItem("bloodorb" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  })
-  const [wrathOrb, setWrathOrb] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("wrathorb");
-    } else {
-      saved = localStorage.getItem("wrathorb" + mode);
-    }
-    const value = JSON.parse(saved);
-    return value === true
-  })
-  const [staff, setStaff] = useState(() => {
-    var saved;
-    if (mode === "normal") {
-      saved = localStorage.getItem("staff");
-    } else {
-      saved = localStorage.getItem("staff" + mode);
-    }
-    return saved || ""
-  })
+  const [runecraftCape, setRunecraftCape] = useState(() => load("runecraftcape", 0));
+  const [combination, setCombination] = useState(() => mode === "zmi" ? false : load("combination", false));
+  const [ringofElements, setRingofElements] = useState(() => load("ringoftheelements", false));
+  const [ringCharge, setRingCharge] = useState(() => load("ringcharge", 0));
+  const [smashing, setSmashing] = useState(() => load("smashing", 0));
+  const [primordial, setPrimordial] = useState(() => load("primordial", false));
+  const [pegasian, setPegasian] = useState(() => load("pegasian", false));
+  const [eternal, setEternal] = useState(() => load("eternal", false));
+  const [airOrb, setAirOrb] = useState(() => load("airorb", false));
+  const [earthOrb, setEarthOrb] = useState(() => load("earthorb", false));
+  const [waterOrb, setWaterOrb] = useState(() => load("waterorb", false));
+  const [fireOrb, setFireOrb] = useState(() => load("fireorb", false));
+  const [astralOrb, setAstralOrb] = useState(() => load("astralorb", false));
+  const [lawOrb, setLawOrb] = useState(() => load("laworb", false));
+  const [bloodOrb, setBloodOrb] = useState(() => load("bloodorb", false));
+  const [wrathOrb, setWrathOrb] = useState(() => load("wrathorb", false));
+  const [staff, setStaff] = useState(() => load("staff", ""));
 
   const [bonus, setBonus] = useState(1);
-  const [mute, setMute] = useState(false);
-  
+  const [mute, setMute] = useState(() => localStorage.getItem("mute") === "true");
+
   const [open, setOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [exportText, setExportText] = useState("");
+  const [importText, setImportText] = useState("");
 
-  const handleClickOpen = () => {
-    setOpen(true);
-}
-
-const handleClose = () => {
-    setOpen(false);
-}
+  useEffect(() => {
+    localStorage.setItem("mute", JSON.stringify(mute));
+  }, [mute]);
 
 const theme = createTheme({
+  palette: {
+    mode: "dark",
+    primary: { main: "#ff981f" },
+  },
   components: {
       MuiDialog: {
           styleOverrides: {
               paper: {
-                  backgroundColor: "var(--bs-body-color)",
+                  backgroundColor: "#2e2820",
+                  backgroundImage: "none",
+                  border: "2px solid #5a4d3b",
                   color: "white",
               }
           }
@@ -763,101 +160,69 @@ const theme = createTheme({
   }
 })
 
-  function save(currentMode) {
-    localStorage.setItem("inventory" + currentMode, inventory.length);
-    localStorage.setItem("progress" + currentMode, JSON.stringify(progress));
-    localStorage.setItem("lvl" + currentMode, JSON.stringify(lvl));
-    localStorage.setItem("prestige" + currentMode, JSON.stringify(prestige));
-    localStorage.setItem("pBoost" + currentMode, JSON.stringify(pBoost));
-    localStorage.setItem("xp" + currentMode, JSON.stringify(xp));
-    localStorage.setItem("totalxp" + currentMode, JSON.stringify(totalxp));
-
-    localStorage.setItem("air" + currentMode, JSON.stringify(air));
-    localStorage.setItem("earth" + currentMode, JSON.stringify(earth));
-    localStorage.setItem("water" + currentMode, JSON.stringify(water));
-    localStorage.setItem("fire" + currentMode, JSON.stringify(fire));
-    localStorage.setItem("astral" + currentMode, JSON.stringify(astral));
-    localStorage.setItem("law" + currentMode, JSON.stringify(law));
-    localStorage.setItem("blood" + currentMode, JSON.stringify(blood));
-    localStorage.setItem("wrath" + currentMode, JSON.stringify(wrath));
-
-    localStorage.setItem("elemental" + currentMode, JSON.stringify(elemental));
-    localStorage.setItem("catalytic" + currentMode, JSON.stringify(catalytic));
-
-    localStorage.setItem("extra" + currentMode, JSON.stringify(extra));
-
-    localStorage.setItem("airgloves" + currentMode, JSON.stringify(airGloves));
-    localStorage.setItem("earthgloves" + currentMode, JSON.stringify(earthGloves));
-    localStorage.setItem("watergloves" + currentMode, JSON.stringify(waterGloves));
-    localStorage.setItem("firegloves" + currentMode, JSON.stringify(fireGloves));
-
-    localStorage.setItem("airlvl" + currentMode, JSON.stringify(airLvl));
-    localStorage.setItem("earthlvl" + currentMode, JSON.stringify(earthLvl));
-    localStorage.setItem("waterlvl" + currentMode, JSON.stringify(waterLvl));
-    localStorage.setItem("firelvl" + currentMode, JSON.stringify(fireLvl));
-    localStorage.setItem("astrallvl" + currentMode, JSON.stringify(astralLvl));
-    localStorage.setItem("lawlvl" + currentMode, JSON.stringify(lawLvl));
-    localStorage.setItem("bloodlvl" + currentMode, JSON.stringify(bloodLvl));
-    localStorage.setItem("wrathlvl" + currentMode, JSON.stringify(wrathLvl));
-
-    localStorage.setItem("autoclick" + currentMode, JSON.stringify(autoclick));
-    localStorage.setItem("pouch" + currentMode, JSON.stringify(pouch));
-    localStorage.setItem("hat" + currentMode, JSON.stringify(hat));
-    localStorage.setItem("top" + currentMode, JSON.stringify(top));
-    localStorage.setItem("bottom" + currentMode, JSON.stringify(bottom));
-    localStorage.setItem("boots" + currentMode, JSON.stringify(boots));
-    localStorage.setItem("bloodEssence" + currentMode, JSON.stringify(bloodEssence));
-
-    localStorage.setItem("lawoutfit" + currentMode, JSON.stringify(lawOutfit));
-    localStorage.setItem("bloodoutfit" + currentMode, JSON.stringify(bloodOutfit));
-    localStorage.setItem("wrathoutfit" + currentMode, JSON.stringify(wrathOutfit));
-    localStorage.setItem("infinityoutfit" + currentMode, JSON.stringify(infinityOutfit));
-
-    localStorage.setItem("battlestaff" + currentMode, JSON.stringify(battlestaff));
-
-    localStorage.setItem("timer" + currentMode, JSON.stringify(timer));
-
-    localStorage.setItem("mode", mode);
-
-    localStorage.setItem("runecraftcape" + currentMode, JSON.stringify(runecraftCape));
-    localStorage.setItem("ringoftheelements" + currentMode, JSON.stringify(ringofElements));
-    localStorage.setItem("ringcharge" + currentMode, JSON.stringify(ringCharge));
-    localStorage.setItem("smashing" + currentMode, JSON.stringify(smashing));
-    localStorage.setItem("primordial" + currentMode, JSON.stringify(primordial));
-    localStorage.setItem("pegasian" + currentMode, JSON.stringify(pegasian));
-    localStorage.setItem("eternal" + currentMode, JSON.stringify(eternal));
-    localStorage.setItem("airorb" + currentMode, JSON.stringify(airOrb));
-    localStorage.setItem("earthorb" + currentMode, JSON.stringify(earthOrb));
-    localStorage.setItem("waterorb" + currentMode, JSON.stringify(waterOrb));
-    localStorage.setItem("fireorb" + currentMode, JSON.stringify(fireOrb));
-    localStorage.setItem("astralorb" + currentMode, JSON.stringify(astralOrb));
-    localStorage.setItem("laworb" + currentMode, JSON.stringify(lawOrb));
-    localStorage.setItem("bloodorb" + currentMode, JSON.stringify(bloodOrb));
-    localStorage.setItem("wrathorb" + currentMode, JSON.stringify(wrathOrb));
-    localStorage.setItem("staff" + currentMode, staff);
-
-    localStorage.setItem("elementaloffer" + currentMode, JSON.stringify(elementalOffer));
-    localStorage.setItem("catalyticoffer" + currentMode, JSON.stringify(catalyticOffer));
-
-    localStorage.setItem("essenceType" + currentMode, essenceType);
-    localStorage.setItem("daeyalt" + currentMode, daeyalt);
-    localStorage.setItem("dark" + currentMode, dark);
-
-    if (currentMode !== "zmi") {
-      localStorage.setItem("autoaltar" + currentMode, JSON.stringify(autoaltar));
-      localStorage.setItem("ouraniaaltar" + currentMode, JSON.stringify(ouraniaAltar));
-      localStorage.setItem("combination" + currentMode, JSON.stringify(combination));
+  function save() {
+    if (isSaveSkipped()) return;
+    const values = {
+      inventory: inventory.length, progress, lvl, prestige, pBoost, xp, totalxp,
+      air, earth, water, fire, astral, law, blood, wrath,
+      elemental, catalytic, extra,
+      airgloves: airGloves, earthgloves: earthGloves, watergloves: waterGloves, firegloves: fireGloves,
+      airlvl: airLvl, earthlvl: earthLvl, waterlvl: waterLvl, firelvl: fireLvl,
+      astrallvl: astralLvl, lawlvl: lawLvl, bloodlvl: bloodLvl, wrathlvl: wrathLvl,
+      autoclick, pouch, hat, top, bottom, boots, bloodEssence,
+      lawoutfit: lawOutfit, bloodoutfit: bloodOutfit, wrathoutfit: wrathOutfit, infinityoutfit: infinityOutfit,
+      battlestaff, timer,
+      runecraftcape: runecraftCape, ringoftheelements: ringofElements, ringcharge: ringCharge,
+      smashing, primordial, pegasian, eternal,
+      airorb: airOrb, earthorb: earthOrb, waterorb: waterOrb, fireorb: fireOrb,
+      astralorb: astralOrb, laworb: lawOrb, bloodorb: bloodOrb, wrathorb: wrathOrb,
+      elementaloffer: elementalOffer, catalyticoffer: catalyticOffer,
+      daeyalt, dark,
+    };
+    if (mode !== "zmi") {
+      values.autoaltar = autoaltar;
+      values.ouraniaaltar = ouraniaAltar;
+      values.combination = combination;
     }
-
-    notify();
+    for (const [key, value] of Object.entries(values)) {
+      localStorage.setItem(key + suffix, JSON.stringify(value));
+    }
+    // These two have always been stored as plain strings.
+    localStorage.setItem("staff" + suffix, staff);
+    localStorage.setItem("essenceType" + suffix, essenceType);
   }
 
-  const favicon = document.getElementById("favicon");
-  if (mode === "zmi") {
-    favicon.href = zmiIcon;
-  } else if (mode === "ironman") {
-    favicon.href = ironmanIcon;
-  }
+  // Always call the latest save() from timers / page events.
+  const saveRef = useRef(save);
+  saveRef.current = save;
+
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === "hidden") saveRef.current();
+    };
+    const onUnload = () => saveRef.current();
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("beforeunload", onUnload);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("beforeunload", onUnload);
+    };
+  }, []);
+
+  useEffect(() => {
+    const favicon = document.getElementById("favicon");
+    if (!favicon) return;
+    if (mode === "zmi") {
+      favicon.href = zmiIcon;
+    } else if (mode === "ironman") {
+      favicon.href = ironmanIcon;
+    }
+  }, [mode]);
+
+  // Show level & progress in the tab title so you can keep an eye on it from another tab.
+  useEffect(() => {
+    document.title = `Lvl ${lvl} (${progress}%) - Runecrafter`;
+  }, [lvl, progress]);
 
   const handleRadioChange = (event) => {
     setEssenceType(event.target.value);
@@ -865,69 +230,130 @@ const theme = createTheme({
     setExtra(0);
   }
 
-  // Saving progress
-  useInterval(() => {
-    if (mode === "normal") {
-      save("");
-    } else {
-      save(mode);
+  const openExport = () => {
+    save();
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      data[key] = localStorage.getItem(key);
     }
-  }, 300000);
+    setExportText(SAVE_PREFIX + btoa(unescape(encodeURIComponent(JSON.stringify(data)))));
+    setExportOpen(true);
+  }
+
+  const doImport = () => {
+    try {
+      let text = importText.trim();
+      if (text.startsWith(SAVE_PREFIX)) text = text.slice(SAVE_PREFIX.length);
+      const data = JSON.parse(decodeURIComponent(escape(atob(text))));
+      if (typeof data !== "object" || data === null || !("mode" in data || "lvl" in data)) {
+        throw new Error("not a save");
+      }
+      localStorage.clear();
+      for (const [key, value] of Object.entries(data)) {
+        localStorage.setItem(key, value);
+      }
+      reloadWithoutSaving();
+    } catch (e) {
+      notify("That doesn't look like a valid save.", "error");
+    }
+  }
+
+  // Autosave
+  useInterval(() => {
+    save();
+  }, AUTOSAVE_MS);
 
   // Cooldown timer for rune generation
   useInterval(() => {
     if (infinityOutfit === 5 && timer > 0) {
-      setTimer(timer - 1);
+      setTimer((t) => Math.max(0, t - 1));
     }
   }, 1000)
 
   return (
     <ThemeProvider theme={theme}>
     <div className="App">
-    <ToastContainer />
-      <Button onClick={() => {
-        if (mode === "normal") {
-          save("");
-        } else {
-          save(mode);
-        }
-      }} sx={{position: "fixed", left: "20px", top: "2px", color: "#B03904"}}>Save</Button>
-      <IconButton sx={{ position: "fixed", left: "80px", color: "#B03904"}} component="label" onClick={() => {
-        setMute(!mute)
-      }}>
-        {mute ? <VolumeOffIcon></VolumeOffIcon> : <VolumeUpIcon></VolumeUpIcon>}
-      </IconButton>
+    <ToastContainer theme="dark" />
+      <div className="top-bar">
+        <div className="top-bar-group">
+          <Tooltip title="Save (also autosaves every 30s and when you leave)">
+            <Button startIcon={<SaveIcon />} onClick={() => { save(); notify("Progress Saved!"); }}>Save</Button>
+          </Tooltip>
+          <Tooltip title={mute ? "Unmute" : "Mute"}>
+            <IconButton color="primary" onClick={() => setMute(!mute)}>
+              {mute ? <VolumeOffIcon /> : <VolumeUpIcon />}
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Export save (backup / move to another browser)">
+            <IconButton color="primary" onClick={openExport}><FileDownloadIcon /></IconButton>
+          </Tooltip>
+          <Tooltip title="Import save">
+            <IconButton color="primary" onClick={() => { setImportText(""); setImportOpen(true); }}><FileUploadIcon /></IconButton>
+          </Tooltip>
+        </div>
+        <div className="top-bar-group">
+          <Button color="error" startIcon={<RestartAltIcon />} onClick={() => setOpen(true)}>Reset</Button>
+        </div>
+      </div>
 
-      {(!daeyalt && !dark) ? "" : <FormControl sx={{ border: 1, position: "fixed", left: "20px", top: "50px", color: "white"}}>
-        <FormLabel sx={{ color: "white", textAlign: "left" }}>Essence</FormLabel>
+      {(!daeyalt && !dark) ? "" : <FormControl className="panel essence-picker">
+        <FormLabel sx={{ color: "#ff981f", textAlign: "left", "&.Mui-focused": { color: "#ff981f" } }}>Essence</FormLabel>
         <RadioGroup
-          defaultValue={essenceType}
           value={essenceType}
           onChange={handleRadioChange}>
-          <FormControlLabel value="rune_essence" control={<Radio />} label="Rune"></FormControlLabel>
-          {daeyalt ? <FormControlLabel value="daeyalt_essence" control={<Radio />} label="Daeyalt"></FormControlLabel> : ""}
-          {dark ? <FormControlLabel value="dark_essence" control={<Radio />} label="Dark"></FormControlLabel> : ""}
+          <FormControlLabel value="rune_essence" control={<Radio size="small" />} label="Rune"></FormControlLabel>
+          {daeyalt ? <FormControlLabel value="daeyalt_essence" control={<Radio size="small" />} label="Daeyalt (1.5x XP)"></FormControlLabel> : ""}
+          {dark ? <FormControlLabel value="dark_essence" control={<Radio size="small" />} label="Dark (2x XP)"></FormControlLabel> : ""}
         </RadioGroup>
       </FormControl>}
 
-      <Button onClick={handleClickOpen} sx={{position: "fixed", right: "0px", color: "#B03904"}}>Reset</Button>
-        <Dialog
-        open={open}
-        onClose={handleClose}>
+        <Dialog open={open} onClose={() => setOpen(false)}>
             <DialogTitle color="red">
                 {"Reset ALL progress?"}
             </DialogTitle>
             <DialogContent>
                 <DialogContentText color="white">
-                    You will reset all your progress. You will lose all your runes, levels, upgrades, and prestige.
+                    You will reset all your progress in every mode. You will lose all your runes, levels, upgrades, and prestige.
+                    Consider exporting your save first.
                 </DialogContentText>
             </DialogContent>
             <DialogActions>
-                <Button onClick={handleClose} sx={{color: "red"}}>No</Button>
+                <Button onClick={() => setOpen(false)} sx={{color: "white"}} autoFocus>Cancel</Button>
                 <Button onClick={() => {
                     localStorage.clear();
-                    window.location.reload(false);
-                }} autoFocus sx={{color: "green"}}>Yes</Button>
+                    reloadWithoutSaving();
+                }} color="error" variant="contained">Reset everything</Button>
+            </DialogActions>
+        </Dialog>
+
+        <Dialog open={exportOpen} onClose={() => setExportOpen(false)} fullWidth maxWidth="sm">
+            <DialogTitle>Export save</DialogTitle>
+            <DialogContent>
+                <DialogContentText color="white" sx={{ mb: 1 }}>
+                    Copy this text somewhere safe. You can paste it into Import to restore your progress (all modes).
+                </DialogContentText>
+                <TextField value={exportText} multiline rows={6} fullWidth InputProps={{ readOnly: true }} onFocus={(e) => e.target.select()} />
+            </DialogContent>
+            <DialogActions>
+                <Button onClick={() => {
+                    navigator.clipboard.writeText(exportText).then(() => notify("Copied to clipboard!"), () => notify("Couldn't copy, select the text and copy it manually.", "error"));
+                }}>Copy</Button>
+                <Button onClick={() => setExportOpen(false)} sx={{color: "white"}}>Close</Button>
+            </DialogActions>
+        </Dialog>
+
+        <Dialog open={importOpen} onClose={() => setImportOpen(false)} fullWidth maxWidth="sm">
+            <DialogTitle>Import save</DialogTitle>
+            <DialogContent>
+                <DialogContentText color="white" sx={{ mb: 1 }}>
+                    Paste an exported save. <font color="red">This replaces your current progress in every mode.</font>
+                </DialogContentText>
+                <TextField value={importText} onChange={(e) => setImportText(e.target.value)} multiline rows={6} fullWidth autoFocus placeholder={SAVE_PREFIX + "..."} />
+            </DialogContent>
+            <DialogActions>
+                <Button onClick={() => setImportOpen(false)} sx={{color: "white"}}>Cancel</Button>
+                <Button onClick={doImport} variant="contained" disabled={importText.trim() === ""}>Import</Button>
             </DialogActions>
         </Dialog>
       <TitleSection mode={mode}/>
@@ -935,7 +361,7 @@ const theme = createTheme({
       {(mode !== "ironman" && (air + earth + water + fire >= 10000 || astral + law + blood + wrath >= 10000 || prestige >= 1)) ? <PrestigeSection prestige={prestige} pBoost={pBoost} lvl={lvl} elemental={elemental} catalytic={catalytic} setElemental={setElemental} setCatalytic={setCatalytic}
                                                      air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral}
                                                      law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
-                                                     mode={mode} setMode={setMode}
+                                                     mode={mode} saveGame={() => saveRef.current()}
                                                      runecraftCape={runecraftCape} setRunecraftCape={setRunecraftCape}
                                                      combination={combination} setCombination={setCombination}
                                                      ringofElements={ringofElements} setRingofElements={setRingofElements}

@@ -1,0 +1,115 @@
+// Styled after the OSRS chatbox level-up message.
+.levelup {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    z-index: 1200;
+    width: min(500px, calc(100vw - 32px));
+    transform-origin: bottom left;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    box-sizing: border-box;
+    cursor: pointer;
+    text-align: center;
+    background: linear-gradient(180deg, #e2d6bd 0%, #cfc0a0 100%);
+    border: 3px solid #5a4d3b;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 2px #b4a283, inset 0 0 24px rgba(90, 70, 40, 0.35), 0 8px 24px rgba(0, 0, 0, 0.6);
+    animation: levelup-in 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) forwards, levelup-out 0.4s ease-in 4.1s forwards;
+
+    &.maxed {
+        border-color: #c9a227;
+        box-shadow: inset 0 0 0 2px #e6c65a, inset 0 0 24px rgba(201, 162, 39, 0.4), 0 0 28px rgba(255, 215, 0, 0.5);
+    }
+}
+
+.levelup-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    image-rendering: pixelated;
+    animation: levelup-bounce 0.6s ease-out 0.25s;
+}
+
+.levelup-text {
+    flex: 1;
+    line-height: 1.35;
+    font-size: 20px;
+    text-shadow: none;
+}
+
+.levelup-title {
+    color: #000080;
+}
+
+.levelup-body {
+    color: #000;
+}
+
+.levelup-continue {
+    margin-top: 4px;
+    color: #0000ff;
+    font-size: 18px;
+    animation: levelup-blink 1.2s ease-in-out infinite;
+}
+
+.levelup:hover .levelup-continue {
+    color: #fff;
+    text-shadow: 1px 1px 0 #000;
+}
+
+// Firework burst from the skill icon
+.levelup-fireworks {
+    position: absolute;
+    left: 38px;
+    top: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.spark {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: #ffd700;
+    box-shadow: 0 0 6px 2px rgba(255, 152, 31, 0.9);
+    opacity: 0;
+    animation: spark 0.9s ease-out var(--delay) forwards;
+
+    &:nth-child(3n) { background: #ff6a00; }
+    &:nth-child(3n + 1) { background: #fff3a0; }
+}
+
+@keyframes spark {
+    0% { opacity: 1; transform: rotate(var(--angle)) translateX(0) scale(1); }
+    100% { opacity: 0; transform: rotate(var(--angle)) translateX(70px) scale(0.3); }
+}
+
+@keyframes levelup-in {
+    0% { opacity: 0; transform: translateY(30px) scale(0.9); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes levelup-out {
+    to { opacity: 0; transform: translateY(20px); }
+}
+
+@keyframes levelup-bounce {
+    0%, 100% { transform: scale(1); }
+    40% { transform: scale(1.3) rotate(-8deg); }
+    70% { transform: scale(0.95) rotate(4deg); }
+}
+
+@keyframes levelup-blink {
+    50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .levelup, .spark, .levelup-icon, .levelup-continue { animation: none; opacity: 1; }
+    .spark { display: none; }
+}

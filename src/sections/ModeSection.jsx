@@ -55,7 +55,7 @@ export default function ModeSection(props) {
     return (
         <ThemeProvider theme={theme}>
             <Box sx={{paddingBottom: "15px", mx: "auto", marginRight: "0.5%", marginLeft: (mode !== "ironman" && (air + earth + water + fire >= 10000 || astral + law + blood + wrath >= 10000 || prestige >= 1)) ? "0.5%" : "auto"}}>
-                <Button variant="contained" color="modes" onClick={handleClickOpen}>Modes</Button>
+                <Button variant="contained" color="modes" className="osrs-button" onClick={handleClickOpen}>Modes</Button>
                 <Dialog
                 open={open}
                 onClose={handleClose}>

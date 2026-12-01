@@ -46,8 +46,14 @@ import lawStaff from "../icons/law_staff.png";
 import bloodStaff from "../icons/blood_staff.png";
 import wrathStaff from "../icons/wrath_staff.png";
 import React, {useState} from "react";
+import { formatNumber, formatStack, stackColor } from "../util";
 import { createTheme } from "@mui/material";
 import { ThemeProvider } from "@mui/system";
+
+const RUNE_LIST = [
+  ["air", airRune, airStaff], ["earth", earthRune, earthStaff], ["water", waterRune, waterStaff], ["fire", fireRune, fireStaff],
+  ["astral", astralRune, astralStaff], ["law", lawRune, lawStaff], ["blood", bloodRune, bloodStaff], ["wrath", wrathRune, wrathStaff],
+];
 
 export default function RunesSection(props) {
 
@@ -105,6 +111,7 @@ export default function RunesSection(props) {
     const infinityOutfit = props.infinityOutfit;
 
     const staff = props.staff;
+    const runes = { air, earth, water, fire, astral, law, blood, wrath };
 
     const timer = props.timer;
     const setTimer = props.setTimer;
@@ -112,112 +119,42 @@ export default function RunesSection(props) {
     return (
       <ThemeProvider theme={theme}>
         <Box sx={{color: "white"}}>
-            <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-            {staff === "air" ? 
-              <Box sx={{border: 1}} width={"39px"}>
-              <img src={airStaff} alt="Air Staff"></img>
-                <br></br>*
-              </Box>
-            :
-              <Box sx={{border: 1}} width={air >= 10000 ? 39 + 10 * (1 + Math.log10(air / 10000)) + "px" : "39px"}>
-              <img src={airRune} alt="Air Rune Amount"></img>
-                {air}
-              </Box>}
-            
-            {staff === "earth" ?
-              <Box sx={{border: 1}} width={"39px"}>
-              <img src={earthStaff} alt="Earth Staff"></img>
-                <br></br>*
-              </Box>
-            :
-              <Box sx={{border: 1}} width={earth >= 10000 ? 39 + 10 * (1 + Math.log10(earth / 10000)) + "px" : "39px"}>
-              <img src={earthRune} alt="Earth Rune Amount"></img>
-                {earth}
-              </Box>}
-
-            {staff === "water" ?
-              <Box sx={{border: 1}} width={"39px"}>
-              <img src={waterStaff} alt="Water Staff"></img>
-                <br></br>*
-              </Box>
-            :
-              <Box sx={{border: 1}} width={water >= 10000 ? 39 + 10 * (1 + Math.log10(water / 10000)) + "px" : "39px"}>
-              <img src={waterRune} alt="Water Rune Amount"></img>
-                {water}
-              </Box>}
-
-            {staff === "fire" ?
-              <Box sx={{border: 1}} width={"39px"}>
-              <img src={fireStaff} alt="Fire Staff"></img>
-                <br></br>*
-              </Box>
-            :
-              <Box sx={{border: 1}} width={fire >= 10000 ? 39 + 10 * (1 + Math.log10(fire / 10000)) + "px" : "39px"}>
-              <img src={fireRune} alt="Fire Rune Amount"></img>
-                {fire}
-              </Box>}
-
-            {staff === "astral" ?
-              <Box sx={{border: 1}} width={"39px"}>
-              <img src={astralStaff} alt="Astral Staff"></img>
-                <br></br>*
-              </Box>
-            :
-              <Box sx={{border: 1}} width={astral >= 10000 ? 39 + 10 * (1 + Math.log10(astral / 10000)) + "px" : "39px"}>
-              <img src={astralRune} alt="Astral Rune Amount"></img>
-                {astral}
-              </Box>}
-
-            {staff === "law" ?
-              <Box sx={{border: 1}} width={"39px"}>
-              <img src={lawStaff} alt="Law Staff"></img>
-                <br></br>*
-              </Box>
-            :
-              <Box sx={{border: 1}} width={law >= 10000 ? 39 + 10 * (1 + Math.log10(law / 10000)) + "px" : "39px"}>
-              <img src={lawRune} alt="Law Rune Amount"></img>
-                {law}
-              </Box>}
-
-            {staff === "blood" ?
-              <Box sx={{border: 1}} width={"39px"}>
-              <img src={bloodStaff} alt="Blood Staff"></img>
-                <br></br>*
-              </Box>
-            :
-              <Box sx={{border: 1}} width={blood >= 10000 ? 39 + 10 * (1 + Math.log10(blood / 10000)) + "px" : "39px"}>
-              <img src={bloodRune} alt="Blood Rune Amount"></img>
-                {blood}
-              </Box>}
-
-            {staff === "wrath" ?
-              <Box sx={{border: 1}} width={"39px"}>
-              <img src={wrathStaff} alt="Wrath Staff"></img>
-                <br></br>*
-              </Box>
-            :
-              <Box sx={{border: 1}} width={wrath >= 10000 ? 39 + 10 * (1 + Math.log10(wrath / 10000)) + "px" : "39px"}>
-              <img src={wrathRune} alt="Wrath Rune Amount"></img>
-                {wrath}
-              </Box>}
-
-            {prestige >= 1 ? 
+            <div className="rune-pouch">
+            {RUNE_LIST.map(([name, icon, staffIcon]) => (
+              staff === name ?
+                <Tooltip key={name} arrow title={<Typography>{name.charAt(0).toUpperCase() + name.slice(1)} staff: unlimited {name} runes</Typography>}>
+                  <div className="rune-slot">
+                    <img src={staffIcon} alt={name + " staff"}></img>
+                    <span className="rune-count" style={{color: "#00ff80"}}>&infin;</span>
+                  </div>
+                </Tooltip>
+              :
+                <Tooltip key={name} arrow title={<Typography>{formatNumber(runes[name])} {name} runes</Typography>}>
+                  <div className="rune-slot">
+                    <img src={icon} alt={name + " runes"}></img>
+                    <span className="rune-count" style={{color: stackColor(runes[name])}}>{formatStack(runes[name])}</span>
+                  </div>
+                </Tooltip>
+            ))}
+            {prestige >= 1 ?
             <React.Fragment>
-              <Box width="39px"></Box>
-
-              <Box sx={{border: 1}} width={elemental >= 10000 ? 39 + 10 * (1 + Math.log10(elemental / 10000)) + "px" : "39px"}>
-              <img src={elementalStone} alt="Elemental Stone Amount"></img>
-                <br></br>{elemental}
-              </Box>
-
-              <Box sx={{border: 1}} width={catalytic >= 10000 ? 39 + 10 * (1 + Math.log10(catalytic / 10000)) + "px" : "39px"}>
-              <img src={catalyticStone} alt="Catalytic Stone Amount" width="25px" height="27px"></img>
-                <br></br>{catalytic}
-              </Box>
+              <div className="rune-pouch-divider"></div>
+              <Tooltip arrow title={<Typography>{formatNumber(elemental)} elemental stones</Typography>}>
+                <div className="rune-slot">
+                  <img src={elementalStone} alt="Elemental stones"></img>
+                  <span className="rune-count" style={{color: stackColor(elemental)}}>{formatStack(elemental)}</span>
+                </div>
+              </Tooltip>
+              <Tooltip arrow title={<Typography>{formatNumber(catalytic)} catalytic stones</Typography>}>
+                <div className="rune-slot">
+                  <img src={catalyticStone} alt="Catalytic stones" width="25px" height="27px"></img>
+                  <span className="rune-count" style={{color: stackColor(catalytic)}}>{formatStack(catalytic)}</span>
+                </div>
+              </Tooltip>
             </React.Fragment>
             :
             ""}
-            </Grid>
+            </div>
 
             <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
             {hat === 1 ? <Box border={bonus > 1 ? 1 : 0} sx={{width: "39px"}}><img src={eyeHat} alt="Eye Hat" height="32px" width="32px"></img></Box> : hat === 2 ? <Box border={bonus > 1 ? 1 : 0} sx={{width: "39px"}}><img src={masterHat} alt="Master Hat" height="32px" width="32px"></img></Box> : ""}
@@ -245,7 +182,7 @@ export default function RunesSection(props) {
                     <li><Typography><font color="white">5% chance to double law runes crafted, giving twice as much experience.</font></Typography></li>
                     <li><Typography><font color="white">Stores an additional 2 essence.</font></Typography></li>
                     <li><Typography><font color="white">Grants access to the <font color="blue">Law Orb</font> Prestige Upgrade.</font></Typography></li>
-                    <li><Typography><font color="white">When crafting runes (excl. Law), you recieve law runes equal to 10% of the runes crafted.</font></Typography></li>
+                    <li><Typography><font color="white">When crafting runes (excl. Law), you receive law runes equal to 10% of the runes crafted.</font></Typography></li>
                   </ul>
                 </React.Fragment>
               } placement="right">
@@ -271,7 +208,7 @@ export default function RunesSection(props) {
                     <li><Typography><font color="white">5% chance to double blood runes crafted, giving twice as much experience.</font></Typography></li>
                     <li><Typography><font color="white">Stores an additional 2 essence.</font></Typography></li>
                     <li><Typography><font color="white">Grants access to the <font color="red">Blood Orb</font> Prestige Upgrade.</font></Typography></li>
-                    <li><Typography><font color="white">When crafting runes (excl. Blood), you recieve blood runes equal to 10% of the runes crafted.</font></Typography></li>
+                    <li><Typography><font color="white">When crafting runes (excl. Blood), you receive blood runes equal to 10% of the runes crafted.</font></Typography></li>
                   </ul>
                 </React.Fragment>
               } placement="right">
@@ -297,7 +234,7 @@ export default function RunesSection(props) {
                     <li><Typography><font color="white">5% chance to double wrath runes crafted, giving twice as much experience.</font></Typography></li>
                     <li><Typography><font color="white">Stores an additional 2 essence.</font></Typography></li>
                     <li><Typography><font color="white">Grants access to the <font color="black">Wrath Orb</font> Prestige Upgrade.</font></Typography></li>
-                    <li><Typography><font color="white">When crafting runes (excl. Wrath), you recieve wrath runes equal to 10% of the runes crafted.</font></Typography></li>
+                    <li><Typography><font color="white">When crafting runes (excl. Wrath), you receive wrath runes equal to 10% of the runes crafted.</font></Typography></li>
                   </ul>
                 </React.Fragment>
               } placement="right">
@@ -326,7 +263,7 @@ export default function RunesSection(props) {
                     <li><Typography><font color="white">Battlestaff drops are rolled twice.</font></Typography></li>
                     <li><Typography><font color="white">Stores an additional 12 essence.</font></Typography></li>
                     <li><Typography><font color="white">Grants access to the <font color="blue">Law Orb</font>, <font color="red">Blood Orb</font>, and <font color="black">Wrath Orb</font> Prestige Upgrades.</font></Typography></li>
-                    <li><Typography><font color="white">When crafting runes (excl. Law, Blood, Wrath), you recieve law, blood, and wrath runes equal to 10% of the runes crafted.</font></Typography></li>
+                    <li><Typography><font color="white">When crafting runes (excl. Law, Blood, Wrath), you receive law, blood, and wrath runes equal to 10% of the runes crafted.</font></Typography></li>
                   </ul>
                 </React.Fragment>
               } placement="right">
@@ -357,17 +294,17 @@ export default function RunesSection(props) {
                   <DialogActions>
                     <Button sx={{color: "blue"}} onClick={() => {
                       handleClose()
-                      setLaw(law + 5000);
+                      setLaw((v) => v + 5000);
                       setTimer(300);
                     }}>Law&nbsp;<img src={lawRune} alt="Law Rune"></img></Button>
                     <Button sx={{color: "red"}} onClick={() => {
                       handleClose()
-                      setBlood(blood + 5000);
+                      setBlood((v) => v + 5000);
                       setTimer(300);
                     }}>Blood&nbsp;<img src={bloodRune} alt="Blood Rune"></img></Button>
                     <Button sx={{color: "black"}} onClick={() => {
                       handleClose()
-                      setWrath(wrath + 5000);
+                      setWrath((v) => v + 5000);
                       setTimer(300);
                     }}>Wrath&nbsp;<img src={wrathRune} alt="Wrath Rune"></img></Button>
                   </DialogActions>

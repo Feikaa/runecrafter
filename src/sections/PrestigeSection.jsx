@@ -1,4 +1,4 @@
-import { Box, SwipeableDrawer, Button, List, Grid, Tooltip, Typography, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Switch, FormControlLabel, Checkbox } from "@mui/material";
+import { Box, IconButton, Button, List, Grid, Tooltip, Typography, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Switch, FormControlLabel, Checkbox } from "@mui/material";
 import React, { useState } from "react";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import Prestige from "../icons/prestige.png";
@@ -24,7 +24,9 @@ import LawOrb from "../icons/law_orb.png";
 import BloodOrb from "../icons/blood_orb.png";
 import WrathOrb from "../icons/wrath_orb.png";
 import pureEssence from "../icons/rune_essence.png";
-import { CheckBox } from "@mui/icons-material";
+import { reloadWithoutSaving } from "../util";
+import CloseIcon from "@mui/icons-material/Close";
+import "../styles/Shop.scss";
 
 export default function PrestigeSection(props) {
 
@@ -32,7 +34,6 @@ export default function PrestigeSection(props) {
     const prestige = props.prestige;
     const pBoost = props.pBoost;
     const mode = props.mode;
-    const setMode = props.setMode;
 
     const air = props.air;
     const earth = props.earth;
@@ -145,6 +146,9 @@ export default function PrestigeSection(props) {
     }
 
     function remove(currentMode, elem, cata) {
+        // Save everything first (e.g. prestige upgrades bought since the last save),
+        // then overwrite / clear the values that prestige resets.
+        if (props.saveGame) props.saveGame();
         localStorage.setItem("prestige" + currentMode, prestige + 1);
         localStorage.setItem("elemental" + currentMode, elemental + elem);
         localStorage.setItem("catalytic" + currentMode, catalytic + cata);
@@ -212,7 +216,7 @@ export default function PrestigeSection(props) {
           localStorage.removeItem("ouraniaaltar" + currentMode);
         }
 
-        window.location.reload(false);
+        reloadWithoutSaving();
       }
 
     const [state, setState] = useState(false);
@@ -249,10 +253,9 @@ export default function PrestigeSection(props) {
 
     const list = (anchor) => (
         <Box
-          sx={{ width: anchor === 'top' || anchor === 'bottom' ? 'auto' : 250 }}
           role="presentation"
         >
-            <List>
+            <List className="shop-grid">
                 <Tooltip title={
                     <React.Fragment>
                         {(staff === "air" || staff === "earth" || staff === "water" || staff === "fire") ?
@@ -263,8 +266,8 @@ export default function PrestigeSection(props) {
                         : <Typography>You need at least 10k <font color="aqua">elemental</font> or <font color="yellow">catalytic</font> runes.</Typography>)
                         : (air + earth + water + fire >= 10000 || astral + law + blood + wrath >= 10000) ? <Typography>Reset back to Lvl 1, converting all your runes into <font color="aqua">elemental</font> and <font color="yellow">catalytic</font> stones.</Typography> :
                         <Typography>You need at least 10k <font color="aqua">elemental</font> or <font color="yellow">catalytic</font> runes.</Typography>}
-                        </React.Fragment>} arrow placement="right">
-                        <span style={{width: "250px", display: "block"}}>
+                        </React.Fragment>} arrow placement="top">
+                        <span className="shop-feature" style={{width: "250px", display: "block"}}>
                     <Button sx={{border: 2, color: "gold", height: "80px", width: "250px", backgroundColor: "#151111"}} disabled={(staff === "air" || staff === "earth" || staff === "water" || staff === "fire") ? (air + earth + water + fire - 9999 >= 10000 || astral + law + blood + wrath >= 10000) ? false : true : (air + earth + water + fire >= 10000 || astral + law + blood + wrath >= 10000) ? false : true} onClick={handleClickOpen}>
                         <b>Prestige</b>&nbsp; <img src={Prestige} alt="Prestige" height="62px" width="32px"></img>
                     </Button>
@@ -279,8 +282,8 @@ export default function PrestigeSection(props) {
                                 You will reset all your progress. For every 10k <font color="aqua">elemental</font>/<font color="yellow">catalytic</font> runes, you will get 1 <font color="aqua">elemental</font>/<font color="yellow">catalytic</font> guardian stone.
                                 <br></br>
                                 <br></br>
-                                <b>You will recieve <font color="aqua">{Math.floor((air + earth + water + fire) / 10000)} elemental rune(s)</font>,
-                                and <font color="yellow">{Math.floor((astral + law + blood + wrath) / 10000)} catalytic rune(s)</font>.</b>
+                                <b>You will receive <font color="aqua">{Math.floor((air + earth + water + fire) / 10000)} elemental stone(s)</font>,
+                                and <font color="yellow">{Math.floor((astral + law + blood + wrath) / 10000)} catalytic stone(s)</font>.</b>
                             </DialogContentText>
                         </DialogContent>
                         <DialogActions>
@@ -293,7 +296,7 @@ export default function PrestigeSection(props) {
                                 } else {
                                     remove(mode, newElem, newCata);
                                 }
-                            }} autoFocus sx={{color: "green"}}>Yes</Button>
+                            }} autoFocus sx={{color: "#3fd35f"}}>Yes</Button>
                         </DialogActions>
                     </Dialog>
                     </span>
@@ -301,14 +304,14 @@ export default function PrestigeSection(props) {
 
                 <React.Fragment>
                 <br></br>
-                <Box>
+                <Box className="shop-section-title">
                     Upgrades
                 </Box>
 
                 <Tooltip title={
                     <React.Fragment>
                         {runecraftCape === 0 ? <Typography>Grants a bonus +1 to your runecrafting level.</Typography> : runecraftCape === 1 ? <Typography>Ignores the level requirement to craft runes.</Typography> : <Typography>Runecrafting Cape already trimmed.</Typography>}
-                        </React.Fragment>} arrow placement="right">
+                        </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto click prestige"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={runecraftCape > 1 ? true :
                     runecraftCape === 0 ? (elemental < 2 ? true : catalytic < 2 ? true : false) :
@@ -327,24 +330,24 @@ export default function PrestigeSection(props) {
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
                         {runecraftCape === 0 ?
                         <React.Fragment>
-                            <Box sx={{border: 1, width: "39px", color: runecraftCape === 2 ? "black" : elemental >= 2 ? "green" : "red"}} width="55px">
+                            <Box sx={{border: 1, width: "39px", color: runecraftCape === 2 ? "black" : elemental >= 2 ? "#3fd35f" : "#ff5a4d"}} width="55px">
                             <img src={elementalStone} alt="Elemental stone Amount"></img>
                             <br></br>2
                             </Box>
 
-                            <Box sx={{border: 1, width: "39px", color: runecraftCape === 2 ? "black" : catalytic >= 2 ? "green" : "red"}}>
+                            <Box sx={{border: 1, width: "39px", color: runecraftCape === 2 ? "black" : catalytic >= 2 ? "#3fd35f" : "#ff5a4d"}}>
                             <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
                             <br></br>2
                             </Box>
                         </React.Fragment>
                         :
                         <React.Fragment>
-                        <Box sx={{border: 1, width: "39px", color: runecraftCape === 2 ? "black" : elemental >= 10 ? "green" : "red"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: runecraftCape === 2 ? "black" : elemental >= 10 ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
                         <br></br>10
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: runecraftCape === 2 ? "black" : catalytic >= 10 ? "green" : "red"}}>
+                        <Box sx={{border: 1, width: "39px", color: runecraftCape === 2 ? "black" : catalytic >= 10 ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
                         <br></br>10
                         </Box>
@@ -359,7 +362,7 @@ export default function PrestigeSection(props) {
                 <Tooltip title={
                     <React.Fragment>
                         <Typography>Allows you to runecraft two elemental runes from one essence, granting their combined XP.</Typography>
-                        </React.Fragment>} arrow placement="right">
+                        </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={combination ? true : elemental < 1 ? true : catalytic < 1 ? true : false} onClick={() => {
                         setElemental(elemental - 1);
@@ -368,12 +371,12 @@ export default function PrestigeSection(props) {
                     }}>
                         Binding Necklace&nbsp; <img src={bindingNecklace} alt="Binding Necklace" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: combination ? "black" : elemental >= 1 ? "green" : "red"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: combination ? "black" : elemental >= 1 ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
                         <br></br>1
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: combination ? "black" : catalytic >= 1 ? "green" : "red"}}>
+                        <Box sx={{border: 1, width: "39px", color: combination ? "black" : catalytic >= 1 ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
                         <br></br>1
                         </Box>
@@ -387,7 +390,7 @@ export default function PrestigeSection(props) {
                 <Tooltip title={
                     <React.Fragment>
                         <Typography>Doubles experience and runes gained from crafting elemental runes. Requires elemental runes and law runes to charge.</Typography>
-                        </React.Fragment>} arrow placement="right">
+                        </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={ringofElements ? true : elemental < 2 ? true : false} onClick={() => {
                         setElemental(elemental - 2);
@@ -395,7 +398,7 @@ export default function PrestigeSection(props) {
                     }}>
                         Ring of the Elements&nbsp; <img src={Ring} alt="Ring of the elements" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: ringofElements ? "black" : elemental >= 2 ? "green" : "red"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: ringofElements ? "black" : elemental >= 2 ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
                         <br></br>2
                         </Box>
@@ -409,7 +412,7 @@ export default function PrestigeSection(props) {
                 <Tooltip title={
                     <React.Fragment>
                         {autoclick < 8 ? <Typography>Requires Essence Miner MAX.</Typography> : smashing < 3 ? <Typography>Auto mines {10 * (smashing + 1)} essence every second.</Typography> : <Typography>Upgrade MAXED.</Typography>}
-                        </React.Fragment>} arrow placement="right">
+                        </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto click prestige"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={autoclick < 8 ? true : smashing === 3 ? true :
                     smashing === 0 ? (elemental < 1 ? true : catalytic < 2 ? true : false) :
@@ -431,12 +434,12 @@ export default function PrestigeSection(props) {
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
                         {smashing < 3 ?
                         <React.Fragment>
-                            <Box sx={{border: 1, width: "39px", color: smashing === 3 ? "black" : elemental >= 1 ? "green" : "red"}} width="55px">
+                            <Box sx={{border: 1, width: "39px", color: smashing === 3 ? "black" : elemental >= 1 ? "#3fd35f" : "#ff5a4d"}} width="55px">
                             <img src={elementalStone} alt="Elemental stone Amount"></img>
                             <br></br>{1 + smashing}
                             </Box>
 
-                            <Box sx={{border: 1, width: "39px", color: smashing === 3 ? "black" : catalytic >= 2 ? "green" : "red"}}>
+                            <Box sx={{border: 1, width: "39px", color: smashing === 3 ? "black" : catalytic >= 2 ? "#3fd35f" : "#ff5a4d"}}>
                             <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
                             <br></br>{2 + smashing}
                             </Box>
@@ -452,7 +455,7 @@ export default function PrestigeSection(props) {
                 <Tooltip title={
                     <React.Fragment>
                         <Typography>Grants 2 essence per click.</Typography>
-                        </React.Fragment>} arrow placement="right">
+                        </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={primordial ? true : elemental < 1 ? true : catalytic < 2 ? true : false} onClick={() => {
                         setElemental(elemental - 1);
@@ -461,12 +464,12 @@ export default function PrestigeSection(props) {
                     }}>
                         Primordial Crystal <img src={primordialCrystal} alt="Primordial Crystal" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: primordial ? "black" : elemental >= 1 ? "green" : "red"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: primordial ? "black" : elemental >= 1 ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
                         <br></br>1
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: primordial ? "black" : catalytic >= 2 ? "green" : "red"}}>
+                        <Box sx={{border: 1, width: "39px", color: primordial ? "black" : catalytic >= 2 ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
                         <br></br>2
                         </Box>
@@ -480,7 +483,7 @@ export default function PrestigeSection(props) {
                 <Tooltip title={
                     <React.Fragment>
                         <Typography>Grants a random rune every time an essence is mined.</Typography>
-                        </React.Fragment>} arrow placement="right">
+                        </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={pegasian ? true : elemental < 2 ? true : catalytic < 1 ? true : false} onClick={() => {
                         setElemental(elemental - 2);
@@ -489,12 +492,12 @@ export default function PrestigeSection(props) {
                     }}>
                         Pegasian Crystal <img src={pegasianCrystal} alt="Pegasian Crystal" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: pegasian ? "black" : elemental >= 2 ? "green" : "red"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: pegasian ? "black" : elemental >= 2 ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
                         <br></br>2
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: pegasian ? "black" : catalytic >= 1 ? "green" : "red"}}>
+                        <Box sx={{border: 1, width: "39px", color: pegasian ? "black" : catalytic >= 1 ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
                         <br></br>1
                         </Box>
@@ -508,7 +511,7 @@ export default function PrestigeSection(props) {
                 <Tooltip title={
                     <React.Fragment>
                         <Typography>Grants double XP when runecrafting.</Typography>
-                        </React.Fragment>} arrow placement="right">
+                        </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={eternal ? true : elemental < 2 ? true : catalytic < 2 ? true : false} onClick={() => {
                         setElemental(elemental - 2);
@@ -517,12 +520,12 @@ export default function PrestigeSection(props) {
                     }}>
                         Eternal Crystal <img src={eternalCrystal} alt="Eternal Crystal" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: eternal ? "black" : elemental >= 2 ? "green" : "red"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: eternal ? "black" : elemental >= 2 ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
                         <br></br>2
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: eternal ? "black" : catalytic >= 2 ? "green" : "red"}}>
+                        <Box sx={{border: 1, width: "39px", color: eternal ? "black" : catalytic >= 2 ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
                         <br></br>2
                         </Box>
@@ -537,7 +540,7 @@ export default function PrestigeSection(props) {
                 <Tooltip title={
                     <React.Fragment>
                         <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
-                        </React.Fragment>} arrow placement="right">
+                        </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={airOrb ? true : elemental < 5 ? true : catalytic < 5 ? true : false} onClick={() => {
                         setElemental(elemental - 5);
@@ -546,12 +549,12 @@ export default function PrestigeSection(props) {
                     }}>
                         Air Orb <img src={AirOrb} alt="Air Orb" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: airOrb ? "black" : elemental >= 5 ? "green" : "red"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: airOrb ? "black" : elemental >= 5 ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
                         <br></br>5
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: airOrb ? "black" : catalytic >= 5 ? "green" : "red"}}>
+                        <Box sx={{border: 1, width: "39px", color: airOrb ? "black" : catalytic >= 5 ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
                         <br></br>5
                         </Box>
@@ -566,7 +569,7 @@ export default function PrestigeSection(props) {
                 <Tooltip title={
                     <React.Fragment>
                         <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
-                        </React.Fragment>} arrow placement="right">
+                        </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={earthOrb ? true : elemental < 5 ? true : catalytic < 5 ? true : false} onClick={() => {
                         setElemental(elemental - 5);
@@ -575,12 +578,12 @@ export default function PrestigeSection(props) {
                     }}>
                         Earth Orb <img src={EarthOrb} alt="Earth Orb" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: earthOrb ? "black" : elemental >= 5 ? "green" : "red"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: earthOrb ? "black" : elemental >= 5 ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
                         <br></br>5
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: earthOrb ? "black" : catalytic >= 5 ? "green" : "red"}}>
+                        <Box sx={{border: 1, width: "39px", color: earthOrb ? "black" : catalytic >= 5 ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
                         <br></br>5
                         </Box>
@@ -595,7 +598,7 @@ export default function PrestigeSection(props) {
                 <Tooltip title={
                     <React.Fragment>
                         <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
-                        </React.Fragment>} arrow placement="right">
+                        </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={waterOrb ? true : elemental < 5 ? true : catalytic < 5 ? true : false} onClick={() => {
                         setElemental(elemental - 5);
@@ -604,12 +607,12 @@ export default function PrestigeSection(props) {
                     }}>
                         Water Orb <img src={WaterOrb} alt="Water Orb" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: waterOrb ? "black" : elemental >= 5 ? "green" : "red"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: waterOrb ? "black" : elemental >= 5 ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
                         <br></br>5
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: waterOrb ? "black" : catalytic >= 5 ? "green" : "red"}}>
+                        <Box sx={{border: 1, width: "39px", color: waterOrb ? "black" : catalytic >= 5 ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
                         <br></br>5
                         </Box>
@@ -624,7 +627,7 @@ export default function PrestigeSection(props) {
                 <Tooltip title={
                     <React.Fragment>
                         <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
-                        </React.Fragment>} arrow placement="right">
+                        </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={fireOrb ? true : elemental < 5 ? true : catalytic < 5 ? true : false} onClick={() => {
                         setElemental(elemental - 5);
@@ -633,12 +636,12 @@ export default function PrestigeSection(props) {
                     }}>
                         Fire Orb <img src={FireOrb} alt="Fire Orb" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: fireOrb ? "black" : elemental >= 5 ? "green" : "red"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: fireOrb ? "black" : elemental >= 5 ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
                         <br></br>5
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: fireOrb ? "black" : catalytic >= 5 ? "green" : "red"}}>
+                        <Box sx={{border: 1, width: "39px", color: fireOrb ? "black" : catalytic >= 5 ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
                         <br></br>5
                         </Box>
@@ -653,7 +656,7 @@ export default function PrestigeSection(props) {
                 <Tooltip title={
                     <React.Fragment>
                         <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
-                        </React.Fragment>} arrow placement="right">
+                        </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={astralOrb ? true : elemental < 5 ? true : catalytic < 5 ? true : false} onClick={() => {
                         setElemental(elemental - 5);
@@ -662,12 +665,12 @@ export default function PrestigeSection(props) {
                     }}>
                         Astral Orb <img src={AstralOrb} alt="Astral Orb" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: astralOrb ? "black" : elemental >= 5 ? "green" : "red"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: astralOrb ? "black" : elemental >= 5 ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
                         <br></br>5
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: astralOrb ? "black" : catalytic >= 5 ? "green" : "red"}}>
+                        <Box sx={{border: 1, width: "39px", color: astralOrb ? "black" : catalytic >= 5 ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
                         <br></br>5
                         </Box>
@@ -684,7 +687,7 @@ export default function PrestigeSection(props) {
                 <Tooltip title={
                     <React.Fragment>
                         <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
-                        </React.Fragment>} arrow placement="right">
+                        </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={lawOrb ? true : elemental < 5 ? true : catalytic < 5 ? true : false} onClick={() => {
                         setElemental(elemental - 5);
@@ -693,12 +696,12 @@ export default function PrestigeSection(props) {
                     }}>
                         Law Orb <img src={LawOrb} alt="Law Orb" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: lawOrb ? "black" : elemental >= 5 ? "green" : "red"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: lawOrb ? "black" : elemental >= 5 ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
                         <br></br>5
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: lawOrb ? "black" : catalytic >= 5 ? "green" : "red"}}>
+                        <Box sx={{border: 1, width: "39px", color: lawOrb ? "black" : catalytic >= 5 ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
                         <br></br>5
                         </Box>
@@ -718,7 +721,7 @@ export default function PrestigeSection(props) {
                 <Tooltip title={
                     <React.Fragment>
                         <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
-                        </React.Fragment>} arrow placement="right">
+                        </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={bloodOrb ? true : elemental < 5 ? true : catalytic < 5 ? true : false} onClick={() => {
                         setElemental(elemental - 5);
@@ -727,12 +730,12 @@ export default function PrestigeSection(props) {
                     }}>
                         Blood Orb <img src={BloodOrb} alt="Blood Orb" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: bloodOrb ? "black" : elemental >= 5 ? "green" : "red"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: bloodOrb ? "black" : elemental >= 5 ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
                         <br></br>5
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: bloodOrb ? "black" : catalytic >= 5 ? "green" : "red"}}>
+                        <Box sx={{border: 1, width: "39px", color: bloodOrb ? "black" : catalytic >= 5 ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
                         <br></br>5
                         </Box>
@@ -752,7 +755,7 @@ export default function PrestigeSection(props) {
                 <Tooltip title={
                     <React.Fragment>
                         <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
-                        </React.Fragment>} arrow placement="right">
+                        </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={wrathOrb ? true : elemental < 5 ? true : catalytic < 5 ? true : false} onClick={() => {
                         setElemental(elemental - 5);
@@ -761,12 +764,12 @@ export default function PrestigeSection(props) {
                     }}>
                         Wrath Orb <img src={WrathOrb} alt="Wrath Orb" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: wrathOrb ? "black" : elemental >= 5 ? "green" : "red"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: wrathOrb ? "black" : elemental >= 5 ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
                         <br></br>5
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: wrathOrb ? "black" : catalytic >= 5 ? "green" : "red"}}>
+                        <Box sx={{border: 1, width: "39px", color: wrathOrb ? "black" : catalytic >= 5 ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
                         <br></br>5
                         </Box>
@@ -789,14 +792,23 @@ export default function PrestigeSection(props) {
     return (
         <ThemeProvider theme={theme}>
             <Box sx={{paddingBottom: "15px", mx: "auto", marginRight: "0.5%", marginLeft: "auto"}}>
-                <Button variant="contained" color="prestige" onClick={toggleDrawer(true)}>Prestige Store</Button>
-                <SwipeableDrawer
-                anchor="left"
+                <Button variant="contained" color="prestige" className="osrs-button" onClick={toggleDrawer(true)}>Prestige Store</Button>
+                <Dialog
                 open={state}
                 onClose={toggleDrawer(false)}
-                onOpen={toggleDrawer(true)}>
-                    {list("left")}
-                </SwipeableDrawer>
+                maxWidth={false}
+                PaperProps={{ className: "osrs-shop" }}>
+                    <div className="shop-titlebar">
+                        <span className="shop-title">Guardian's Prestige Store</span>
+                        <IconButton className="shop-close" onClick={toggleDrawer(false)} aria-label="Close shop" size="small"><CloseIcon fontSize="small" /></IconButton>
+                    </div>
+                    <div className="shop-body">
+                        {list("left")}
+                    </div>
+                    <div className="shop-footer">
+                        You have <img src={elementalStone} alt="" className="shop-footer-icon"></img><font color="aqua">{elemental}</font> elemental and <img src={catalyticStone} alt="" className="shop-footer-icon"></img><font color="yellow">{catalytic}</font> catalytic stones. Click an item to buy it.
+                    </div>
+                </Dialog>
             </Box>
         </ThemeProvider>
     )

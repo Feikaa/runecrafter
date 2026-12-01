@@ -2,6 +2,11 @@
 
 A clicker game based off of the *best* skill in Old School RuneScape.
 
+## Saving
+
+The game autosaves every 30 seconds and whenever you switch tabs or close the page. You can also save manually with the Save button.
+Use the export / import buttons in the top bar to back up your save or move it to another browser (the export includes every mode).
+
 ## Upgrade Notes
 
 Pouches add up. Ex. when you unlock Medium Pouch, it adds the +6 to the +3 from the Small Pouch, giving you a total of +9.
@@ -14,7 +19,7 @@ Ethereal Set Bonus:
   - 5% chance to double law/blood/wrath runes crafted, giving twice as much experience.
   - Stores an additional 2 essence (for each set).
   - Grants access to the Law/Blood/Wrath Orb Prestige Upgrades.
-  - When crafting runes (excl. Law/Blood/Wrath), you recieve law/blood/wrath runes equal to 10% of the runes crafted.
+  - When crafting runes (excl. Law/Blood/Wrath), you receive law/blood/wrath runes equal to 10% of the runes crafted.
   
 Upon buying all 3 ethereal sets, you can buy the Infinity Ethereal Set.
 
@@ -25,7 +30,7 @@ Infinity Ethereal Set Bonus:
   - Battlestaff drops are rolled twice.
   - Stores an additional 12 essence.
   - Grants access to the Law Orb, Blood Orb, and Wrath Orb Prestige Upgrades.
-  - When crafting runes (excl. Law, Blood, Wrath), you recieve law, blood, and wrath runes equal to 10% of the runes crafted.
+  - When crafting runes (excl. Law, Blood, Wrath), you receive law, blood, and wrath runes equal to 10% of the runes crafted.
 
 ## Prestige Notes
 
