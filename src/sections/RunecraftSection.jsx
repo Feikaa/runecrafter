@@ -33,9 +33,8 @@ import wrathSmall from "../icons/wrath_rune_small.png";
 import Battlestaff from "../icons/battlestaff.png";
 import craftAudio from "../audio/craft.wav";
 import React, { useCallback, useEffect, useState } from "react";
-import LevelUpPopup from "./LevelUpPopup";
+import LevelUpPopup, { ChatboxNotice } from "./LevelUpPopup";
 import "../styles/RunecraftSection.scss";
-import { toast } from 'react-toastify';
 import { formatNumber } from "../util";
 import { playSound, preloadSound } from "../sound";
 
@@ -132,15 +131,12 @@ export default function RunecraftSection(props) {
     const [open, setOpen] = useState(false);
     const [type, setType] = useState("");
 
-    const notifyBS = () => {
-        toast.success("You found a Battlestaff!", {
-            toastId: "battlestaff",
-            icon: <img src={Battlestaff} height="32px" width="32px" alt=""></img>,
-            position: "top-center",
-            pauseOnFocusLoss: false,
-            pauseOnHover: false,
-            autoClose: 2000,
-        });
+    // Battlestaff drop message: { found, total, id } or null.
+    const [staffDrop, setStaffDrop] = useState(null);
+    const closeStaffDrop = useCallback(() => setStaffDrop(null), []);
+
+    const notifyBS = (found) => {
+        setStaffDrop((d) => ({ found, total: battlestaff + found, id: (d ? d.id : 0) + 1 }));
     }
 
     useEffect(() => {
@@ -185,7 +181,7 @@ export default function RunecraftSection(props) {
         }
         if (found > 0) {
             setBattlestaff((b) => b + found);
-            notifyBS();
+            notifyBS(found);
         }
     }
 
@@ -413,7 +409,18 @@ export default function RunecraftSection(props) {
 
     return (
         <Box className="altars">
-            <LevelUpPopup levelUp={levelUp} onClose={closeLevelUp} />
+            <div className="chatbox-notices">
+                <ChatboxNotice
+                    notice={staffDrop}
+                    onClose={closeStaffDrop}
+                    icon={Battlestaff}
+                    iconAlt="Battlestaff"
+                    className="drop"
+                    title={staffDrop && staffDrop.found > 1 ? `You find ${staffDrop.found} battlestaves!` : "You find a battlestaff!"}
+                    body={staffDrop ? `You now have ${staffDrop.total} battlesta${staffDrop.total === 1 ? "ff" : "ves"}.` : ""}
+                />
+                <LevelUpPopup levelUp={levelUp} onClose={closeLevelUp} />
+            </div>
             <div className="altar-row">
                 {mode === "zmi" ? "" :
                     !combination ?
