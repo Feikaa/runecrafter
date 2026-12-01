@@ -53,3 +53,39 @@ input, textarea {
 html, body {
   touch-action: pan-x pan-y;
 }
+
+/* Hover popups styled like OSRS hover / right-click menus:
+   translucent black box, thin grey border, square corners, RuneScape font
+   with a black text shadow, no arrow. */
+.MuiTooltip-tooltip {
+  background: rgba(0, 0, 0, 0.82) !important;
+  border: 1px solid #5d5447;
+  box-shadow: inset 0 0 0 1px #000, 0 2px 6px rgba(0, 0, 0, 0.5);
+  border-radius: 0 !important;
+  padding: 4px 7px !important;
+  color: #ffffff !important;
+  font-size: 16px !important;
+  line-height: 1.2 !important;
+  text-shadow: 1px 1px 0 #000;
+  max-width: 320px !important;
+}
+
+.MuiTooltip-tooltip .MuiTypography-root {
+  font-size: 16px;
+  line-height: 1.25;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.MuiTooltip-tooltip .MuiTypography-body2 {
+  font-size: 15px;
+}
+
+.MuiTooltip-arrow {
+  display: none !important;
+}
+
+/* Without the arrow, sit a little closer to the item */
+.MuiTooltip-popper[data-popper-placement*="top"] .MuiTooltip-tooltip { margin-bottom: 6px !important; }
+.MuiTooltip-popper[data-popper-placement*="bottom"] .MuiTooltip-tooltip { margin-top: 6px !important; }
+.MuiTooltip-popper[data-popper-placement*="left"] .MuiTooltip-tooltip { margin-right: 6px !important; }
+.MuiTooltip-popper[data-popper-placement*="right"] .MuiTooltip-tooltip { margin-left: 6px !important; }

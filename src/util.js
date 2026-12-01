@@ -63,3 +63,48 @@ export function lowerEssence(a, b) {
     if (!b) return a;
     return (ESSENCE_XP[a] || 1) <= (ESSENCE_XP[b] || 1) ? a : b;
 }
+
+// ---- Statistics ----
+// Lifetime stats survive prestige and are only cleared by the full Reset.
+// Session stats live in memory and reset when the page is reloaded.
+export const STAT_RUNES = ["air", "earth", "water", "fire", "astral", "law", "blood", "wrath"];
+export const STAT_ESSENCE = ["rune_essence", "daeyalt_essence", "dark_essence"];
+
+export function emptyStats() {
+    return {
+        essence: Object.fromEntries(STAT_ESSENCE.map((e) => [e, 0])),
+        runes: Object.fromEntries(STAT_RUNES.map((r) => [r, 0])),
+        xp: 0,
+        crafts: 0,
+        battlestaves: 0,
+    };
+}
+
+// Fills in anything missing from a saved stats object (e.g. older saves).
+export function normalizeStats(saved) {
+    const base = emptyStats();
+    if (!saved || typeof saved !== "object") return base;
+    return {
+        essence: { ...base.essence, ...(saved.essence || {}) },
+        runes: { ...base.runes, ...(saved.runes || {}) },
+        xp: saved.xp || 0,
+        crafts: saved.crafts || 0,
+        battlestaves: saved.battlestaves || 0,
+    };
+}
+
+// Returns a new stats object with `delta` added, e.g.
+// addStats(stats, { essence: { rune_essence: 1 } }) or
+// addStats(stats, { runes: { air: 28 }, xp: 140, crafts: 1 }).
+export function addStats(stats, delta) {
+    const next = {
+        essence: { ...stats.essence },
+        runes: { ...stats.runes },
+        xp: stats.xp + (delta.xp || 0),
+        crafts: stats.crafts + (delta.crafts || 0),
+        battlestaves: stats.battlestaves + (delta.battlestaves || 0),
+    };
+    for (const [k, v] of Object.entries(delta.essence || {})) next.essence[k] = (next.essence[k] || 0) + v;
+    for (const [k, v] of Object.entries(delta.runes || {})) next.runes[k] = (next.runes[k] || 0) + v;
+    return next;
+}

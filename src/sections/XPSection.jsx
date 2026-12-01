@@ -26,7 +26,7 @@ export default function XPSection(props) {
                         <span className="gold">Prestige {prestige}</span> <span className="orange">(+{pBoost}% XP & Runes)</span>
                     </span> : ""}
             </div>
-            <Tooltip arrow followCursor title={
+            <Tooltip disableInteractive arrow followCursor title={
                 <Typography>
                     Runecraft XP: {formatNumber(totalxp)}
                     <br></br>

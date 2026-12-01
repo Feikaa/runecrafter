@@ -24,7 +24,7 @@ export default function ClickSection(props) {
 
     const {
         mute, inventory, setInventory, autoclick, smashing, pouch, extra, setExtra,
-        primordial, pegasian, bonus, bloodOutfit, lawOutfit, wrathOutfit, infinityOutfit, essenceType, setPouchType,
+        primordial, pegasian, bonus, bloodOutfit, lawOutfit, wrathOutfit, infinityOutfit, essenceType, setPouchType, recordStats,
     } = props;
 
     const setters = {
@@ -70,13 +70,16 @@ export default function ClickSection(props) {
                 }
                 return items;
             });
+            if (add > 0 && recordStats) recordStats({ essence: { [essenceType]: add } });
             return add;
         } else if (extra < capacity) {
             playClick();
             setShake(true);
             setExtra((e) => Math.min(capacity, e + perClick));
             setPouchType((t) => lowerEssence(t, essenceType));
-            return Math.min(perClick, capacity - extra);
+            const added = Math.min(perClick, capacity - extra);
+            if (added > 0 && recordStats) recordStats({ essence: { [essenceType]: added } });
+            return added;
         }
         return 0;
     }

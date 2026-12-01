@@ -1,0 +1,107 @@
+// Stats tab of the inventory panel, styled after the OSRS skills tab.
+// Sized from the inventory's --slot variable so it matches the 4x7 grid.
+$tile-border: #1f1a14;
+$tile-light: #6b5c47;
+$stat-yellow: #ffff00;
+
+// Fills the space the inventory used (see InventorySection) so switching tabs doesn't resize the panel.
+.stats-tab {
+    display: flex;
+
+    > .stats-panel {
+        flex: 1;
+    }
+}
+
+.stats-panel {
+    width: calc(var(--slot) * 4 + var(--gap) * 3);
+    min-height: calc(var(--slot) * 7 + var(--gap) * 6);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-family: 'RuneScape', Verdana, sans-serif;
+}
+
+.stats-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 2px;
+}
+
+// One skill-style tile: icon on the left, "session / all time" on the right
+.stat-tile {
+    position: relative;
+    min-height: calc(var(--slot) * 0.9);
+    background: linear-gradient(180deg, #5b5040 0%, #463c30 100%);
+    border: 1px solid $tile-border;
+    border-radius: 2px;
+    box-shadow: inset 1px 1px 0 $tile-light, inset -1px -1px 0 #2a231b;
+    cursor: default;
+    font-size: 14px;
+    line-height: 1;
+    color: $stat-yellow;
+    text-shadow: 1px 1px 0 #000;
+
+    &:hover {
+        border-color: #ff981f;
+    }
+}
+
+.stat-icon {
+    position: absolute;
+    left: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40%;
+    max-width: 24px;
+    height: 70%;
+    object-fit: contain;
+    filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.7));
+}
+
+.stat-top {
+    position: absolute;
+    top: max(3px, calc(50% - 17px));
+    left: 44%;
+}
+
+.stat-slash {
+    position: absolute;
+    top: 50%;
+    left: 60%;
+    color: #c8b99a;
+    font-size: 12px;
+    transform: translateY(-50%) scaleY(1.4);
+}
+
+.stat-bottom {
+    position: absolute;
+    bottom: max(3px, calc(50% - 17px));
+    right: 3px;
+}
+
+// Black "Total level" style boxes
+.stats-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: #000;
+    border: 1px solid $tile-border;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px #5a4d3b;
+    color: $stat-yellow;
+    text-shadow: 1px 1px 0 #000;
+    font-size: 15px;
+    line-height: 1.1;
+    cursor: default;
+}
+
+.stats-legend {
+    text-align: center;
+    font-size: 12px;
+    color: #c8b99a;
+}

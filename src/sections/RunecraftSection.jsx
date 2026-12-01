@@ -102,7 +102,7 @@ export default function RunecraftSection(props) {
         pouch, extra, setExtra, ringofElements, ringCharge, setRingCharge,
         hat, top, bottom, boots, bonus, setBonus,
         lawOutfit, bloodOutfit, wrathOutfit, infinityOutfit,
-        staff, setStaff, runecraftCape, combination, essenceType, eternal, pouchType,
+        staff, setStaff, runecraftCape, combination, essenceType, eternal, pouchType, recordStats,
     } = props;
 
     const setters = {
@@ -187,6 +187,7 @@ export default function RunecraftSection(props) {
         if (found > 0) {
             setBattlestaff((b) => b + found);
             notifyBS(found);
+            if (recordStats) recordStats({ battlestaves: found });
         }
     }
 
@@ -216,6 +217,7 @@ export default function RunecraftSection(props) {
         setTotalxp((t) => t + gained);
         const runes = Object.entries(crafted);
         setFloatXp((f) => ({ altar, xp: gained, runes, id: f.id + 1 }));
+        if (recordStats) recordStats({ runes: { ...crafted }, xp: gained, crafts: 1 });
     }
 
     function craftRune(rune, amt) {
@@ -442,7 +444,7 @@ export default function RunecraftSection(props) {
             {staffOptions.length > 0 ?
                 <div className="altar-row staff-row">
                     {staffOptions.map((r) => (
-                        <Tooltip key={r} arrow placement="top" title={battlestaff > 0 ? "" : <Typography>You need a battlestaff to craft this!</Typography>}>
+                        <Tooltip disableInteractive key={r} arrow placement="top" title={battlestaff > 0 ? "" : <Typography>You need a battlestaff to craft this!</Typography>}>
                             <span>
                                 <Button variant="outlined" color="success" className="staff-button" disabled={battlestaff <= 0} onClick={() => { setType(r); setOpen(true); }}>
                                     <img src={RUNES[r].orb} alt="" width="32px" height="32px"></img>&nbsp;{RUNES[r].name} Staff

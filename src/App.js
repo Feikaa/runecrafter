@@ -10,7 +10,7 @@ import ChooseSectionCombo from "./sections/ChooseSectionCombo";
 import PrestigeSection from "./sections/PrestigeSection";
 import ModeSection from "./sections/ModeSection";
 import './App.css';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Grid, Button, Dialog, DialogTitle, DialogContent, DialogActions, DialogContentText, createTheme, ThemeProvider, IconButton, FormLabel, RadioGroup, FormControl, FormControlLabel, Radio, TextField, Tooltip } from "@mui/material";
 import Item from "./class/Item";
 import useInterval from "react-useinterval";
@@ -24,7 +24,7 @@ import FileUploadIcon from '@mui/icons-material/FileUpload';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import zmiIcon from "./icons/zmi.ico";
 import ironmanIcon from "./icons/ironman.ico";
-import { loadValue, isSaveSkipped, reloadWithoutSaving } from "./util";
+import { loadValue, isSaveSkipped, reloadWithoutSaving, emptyStats, normalizeStats, addStats } from "./util";
 
 // Autosave every 30 seconds (it also saves whenever the tab is hidden or closed).
 const AUTOSAVE_MS = 30000;
@@ -136,6 +136,19 @@ function App() {
   const [wrathOrb, setWrathOrb] = useState(() => load("wrathorb", false));
   const [staff, setStaff] = useState(() => load("staff", ""));
 
+  // Statistics. Lifetime stats are saved (and survive prestige); session stats reset on reload.
+  const [stats, setStats] = useState(() => {
+    const saved = load("stats", null);
+    if (saved) return normalizeStats(saved);
+    // Saves from before stats existed: start lifetime XP from the current XP.
+    return { ...emptyStats(), xp: load("totalxp", 0) };
+  });
+  const [sessionStats, setSessionStats] = useState(emptyStats);
+  const recordStats = useCallback((delta) => {
+    setStats((st) => addStats(st, delta));
+    setSessionStats((st) => addStats(st, delta));
+  }, []);
+
   const [bonus, setBonus] = useState(1);
   const [mute, setMute] = useState(() => localStorage.getItem("mute") === "true");
 
@@ -185,7 +198,7 @@ const theme = createTheme({
       airorb: airOrb, earthorb: earthOrb, waterorb: waterOrb, fireorb: fireOrb,
       astralorb: astralOrb, laworb: lawOrb, bloodorb: bloodOrb, wrathorb: wrathOrb,
       elementaloffer: elementalOffer, catalyticoffer: catalyticOffer,
-      daeyalt, dark,
+      daeyalt, dark, stats,
     };
     if (mode !== "zmi") {
       values.autoaltar = autoaltar;
@@ -288,18 +301,18 @@ const theme = createTheme({
     <ToastContainer theme="dark" />
       <div className="top-bar">
         <div className="top-bar-group">
-          <Tooltip title="Save (also autosaves every 30s and when you leave)">
+          <Tooltip disableInteractive title="Save (also autosaves every 30s and when you leave)">
             <Button className="osrs-button header-button" startIcon={<SaveIcon />} onClick={() => { save(); notify("Progress Saved!"); }}>Save</Button>
           </Tooltip>
-          <Tooltip title={mute ? "Unmute" : "Mute"}>
+          <Tooltip disableInteractive title={mute ? "Unmute" : "Mute"}>
             <IconButton className="osrs-icon-button" color="primary" onClick={() => setMute(!mute)}>
               {mute ? <VolumeOffIcon /> : <VolumeUpIcon />}
             </IconButton>
           </Tooltip>
-          <Tooltip title="Export save (backup / move to another browser)">
+          <Tooltip disableInteractive title="Export save (backup / move to another browser)">
             <IconButton className="osrs-icon-button" color="primary" onClick={openExport}><FileDownloadIcon /></IconButton>
           </Tooltip>
-          <Tooltip title="Import save">
+          <Tooltip disableInteractive title="Import save">
             <IconButton className="osrs-icon-button" color="primary" onClick={() => { setImportText(""); setImportOpen(true); }}><FileUploadIcon /></IconButton>
           </Tooltip>
         </div>
@@ -416,13 +429,13 @@ const theme = createTheme({
           {dark ? <FormControlLabel value="dark_essence" control={<Radio size="small" />} label="Dark (2x XP)"></FormControlLabel> : ""}
         </RadioGroup>
       </FormControl>}
-      <ClickSection pouchType={pouchType} setPouchType={setPouchType} mute={mute} inventory={inventory} setInventory={setInventory} autoclick={autoclick} smashing={smashing} pouch={pouch} extra={extra} setExtra={setExtra} essenceType={essenceType}
+      <ClickSection recordStats={recordStats} pouchType={pouchType} setPouchType={setPouchType} mute={mute} inventory={inventory} setInventory={setInventory} autoclick={autoclick} smashing={smashing} pouch={pouch} extra={extra} setExtra={setExtra} essenceType={essenceType}
                     primordial={primordial} pegasian={pegasian}
                     air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral}
                     law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
                     bonus={bonus}
                     bloodOutfit={bloodOutfit} lawOutfit={lawOutfit} wrathOutfit={wrathOutfit} infinityOutfit={infinityOutfit}/>
-      <RunecraftSection pouchType={pouchType} mute={mute} lvl={lvl} setLvl={setLvl} prestige={prestige} pBoost={pBoost} inventory={inventory} setInventory={setInventory} xp={xp} setXp={setXp} totalxp={totalxp} setTotalxp={setTotalxp} 
+      <RunecraftSection recordStats={recordStats} pouchType={pouchType} mute={mute} lvl={lvl} setLvl={setLvl} prestige={prestige} pBoost={pBoost} inventory={inventory} setInventory={setInventory} xp={xp} setXp={setXp} totalxp={totalxp} setTotalxp={setTotalxp} 
                         progress={progress} setProgress={setProgress}
                         air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral}
                         law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
@@ -441,7 +454,7 @@ const theme = createTheme({
                         staff={staff} setStaff={setStaff}
                         battlestaff={battlestaff} setBattlestaff={setBattlestaff}
                         ringofElements={ringofElements} ringCharge={ringCharge} setRingCharge={setRingCharge}/>
-      <InventorySection inventory={inventory} extra={extra} pouch={pouch} lawOutfit={lawOutfit} bloodOutfit={bloodOutfit} wrathOutfit={wrathOutfit} battlestaff={battlestaff} bloodEssence={bloodEssence}
+      <InventorySection stats={stats} sessionStats={sessionStats} inventory={inventory} extra={extra} pouch={pouch} lawOutfit={lawOutfit} bloodOutfit={bloodOutfit} wrathOutfit={wrathOutfit} battlestaff={battlestaff} bloodEssence={bloodEssence}
                         air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral}
                         law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
                         mute={mute} staff={staff}

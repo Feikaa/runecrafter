@@ -1,13 +1,16 @@
 import { Box, Button, Dialog, DialogContent, DialogContentText, DialogTitle, Tooltip, Typography } from "@mui/material";
 import "../styles/InventorySection.scss";
 // import Item from "../class/Item.jsx";
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import pouch1 from "../icons/pouch1.png";
 import pouch2 from "../icons/pouch2.png";
 import pouch3 from "../icons/pouch3.png";
 import pouch4 from "../icons/pouch4.png";
 import pouch5 from "../icons/pouch5.png";
 import Battlestaff from "../icons/battlestaff.png";
+import InventoryTabIcon from "../icons/inventory_tab.png";
+import StatsTabIcon from "../icons/stats_tab.png";
+import StatsPanel from "./StatsSection";
 import Bloodessence from "../icons/blood_essence.png";
 import AirGloves from "../icons/air_gloves.png";
 import EarthGloves from "../icons/earth_gloves.png";
@@ -215,13 +218,38 @@ export default function InventorySection(props) {
         catalyticOffer && { key: "coffer", icon: CatalyticOffer, label: "Sinister offering - convert catalytic runes", onClick: handleClickOpenC },
     ].filter(Boolean);
 
+    // Which tab of the side panel is open: the inventory or the stats.
+    const [tab, setTab] = useState("inventory");
+    // Height of the inventory contents, so the stats tab can match it.
+    const inventoryRef = useRef(null);
+    const [inventoryHeight, setInventoryHeight] = useState(0);
+    const openTab = (next) => {
+        if (tab === "inventory" && inventoryRef.current) setInventoryHeight(inventoryRef.current.offsetHeight);
+        setTab(next);
+    };
+
     return (
         <React.Fragment>
         <div className="inventory-panel">
+            <div className="panel-tabs" role="tablist">
+                <Tooltip disableInteractive arrow placement="top" title="Inventory">
+                    <button type="button" role="tab" aria-selected={tab === "inventory"} aria-label="Inventory"
+                        className={"panel-tab" + (tab === "inventory" ? " active" : "")} onClick={() => openTab("inventory")}>
+                        <img src={InventoryTabIcon} alt=""></img>
+                    </button>
+                </Tooltip>
+                <Tooltip disableInteractive arrow placement="top" title="Stats">
+                    <button type="button" role="tab" aria-selected={tab === "stats"} aria-label="Stats"
+                        className={"panel-tab" + (tab === "stats" ? " active" : "")} onClick={() => openTab("stats")}>
+                        <img src={StatsTabIcon} alt=""></img>
+                    </button>
+                </Tooltip>
+            </div>
+            {tab === "stats" ? <div className="stats-tab" style={{ minHeight: inventoryHeight }}><StatsPanel stats={props.stats} sessionStats={props.sessionStats} /></div> : <div ref={inventoryRef}>
             {extras.length > 0 ?
             <div className="inventory-extras">
                 {extras.map((x) => (
-                    <Tooltip key={x.key} arrow placement="left" title={<Typography>{x.label}{x.count !== undefined ? ": " + x.count.toLocaleString() : ""}</Typography>}>
+                    <Tooltip disableInteractive key={x.key} arrow placement="left" title={<Typography>{x.label}{x.count !== undefined ? ": " + x.count.toLocaleString() : ""}</Typography>}>
                         <div className={"inv-slot" + (x.onClick ? " clickable" : "")} onClick={x.onClick}>
                             <img src={x.icon} alt={x.label}></img>
                             {x.count !== undefined ? <span className="inv-count" style={{ color: x.color || "#ffff00" }}>{x.count.toLocaleString()}</span> : ""}
@@ -234,6 +262,7 @@ export default function InventorySection(props) {
                     <div key={i} className="inv-slot">{inventory[i] || ""}</div>
                 ))}
             </div>
+            </div>}
         </div>
         <Box>
             <Dialog open={openE} onClose={handleCloseE}>

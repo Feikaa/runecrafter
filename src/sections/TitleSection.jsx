@@ -11,7 +11,7 @@ export default function TitleSection(props) {
 
     return (
         <Box className="title">Runecrafter
-        <Tooltip title={
+        <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>{mode === "normal" ? <font color="orange">Normal Mode</font> : mode === "zmi" ? <font color="#8f8fff">Permanent ZMI Mode</font> : mode === "ironman" ? <font color="white">Ironman Mode</font> : ""}</Typography>
             </React.Fragment>

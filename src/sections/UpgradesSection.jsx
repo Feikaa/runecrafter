@@ -254,7 +254,7 @@ export default function UpgradesSection(props) {
           role="presentation"
         >
           <List className="shop-grid">
-            <Tooltip title={
+            <Tooltip disableInteractive title={
               <React.Fragment>
                 {autoclick < 8 ? <Typography>Auto mines {Math.round(1 / (Math.round((1 / (autoclick + 1)) * 100) / 100))} essence every second.</Typography> : <Typography>Upgrade MAXED.</Typography>} 
               </React.Fragment>} arrow placement="top">
@@ -455,7 +455,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Craft {airLvl < 7 ? ((airLvl + 1) * 10) + "%" : "MAXED"} more air runes.</Typography>
               </React.Fragment>} arrow placement="top">
@@ -594,7 +594,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Doubles experience when crafting air runes. This effect lasts for the crafting of 1000 essence. You can only equip 1 pair of gloves at a time.</Typography>
               </React.Fragment>} arrow placement="top">
@@ -617,7 +617,7 @@ export default function UpgradesSection(props) {
             <br></br>
 
             {mode === "zmi" ?
-            <Tooltip title={
+            <Tooltip disableInteractive title={
               <React.Fragment>
                 {autoaltar < 1 ? <Typography>Allows autocrafting runes when your inventory is full.</Typography> : <Typography>Upgrade MAXED.</Typography>}
               </React.Fragment>} arrow placement="top">
@@ -680,7 +680,7 @@ export default function UpgradesSection(props) {
             </Tooltip>
             :
             combination ?
-            <Tooltip title={
+            <Tooltip disableInteractive title={
               <React.Fragment>
                   {autoaltar < 10 ? <Typography>Allows autocrafting {nextRuneC[autoaltar]} runes when your inventory is full.</Typography> : <Typography>Upgrade MAXED.</Typography>}
                 </React.Fragment>} arrow placement="top">
@@ -856,7 +856,7 @@ export default function UpgradesSection(props) {
               </span>
               </Tooltip>
               :
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 {autoaltar < 8 ? <Typography>Allows autocrafting {nextRune[autoaltar]} runes when your inventory is full.</Typography> : <Typography>Upgrade MAXED.</Typography>}
               </React.Fragment>} arrow placement="top">
@@ -974,7 +974,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Doubles experience when crafting earth runes. This effect lasts for the crafting of 1000 essence. You can only equip 1 pair of gloves at a time.</Typography>
               </React.Fragment>} arrow placement="top">
@@ -996,7 +996,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Craft {earthLvl < 6 ? ((earthLvl + 1) * 10) + "%" : "MAXED"} more earth runes.</Typography>
               </React.Fragment>} arrow placement="top">
@@ -1118,7 +1118,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 {pouch < 5 ? <Typography>Holds +{nextPouch[pouch]} essence.</Typography> : <Typography>Upgrade MAXED.</Typography>}
               </React.Fragment>} arrow placement="top">
@@ -1235,7 +1235,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Doubles experience when crafting water runes. This effect lasts for the crafting of 1000 essence. You can only equip 1 pair of gloves at a time.</Typography>
               </React.Fragment>} arrow placement="top">
@@ -1257,7 +1257,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Craft {waterLvl < 5 ? ((waterLvl + 1) * 10) + "%" : "MAXED"} more water runes.</Typography>
               </React.Fragment>} arrow placement="top">
@@ -1362,7 +1362,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 {hat === 0 ? <Typography>Grants 10% more runes when runecrafting.</Typography> : <Typography>Grants 1% more experience when runecrafting.</Typography>}
               </React.Fragment>} arrow placement="top">
@@ -1422,7 +1422,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
             
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 {top === 0 ? <Typography>Grants 10% more runes when runecrafting.</Typography> : <Typography>Grants 1% more experience when runecrafting.</Typography>}
               </React.Fragment>} arrow placement="top">
@@ -1482,7 +1482,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 {bottom === 0 ? <Typography>Grants 10% more runes when runecrafting.</Typography> : <Typography>Grants 1% more experience when runecrafting.</Typography>}
               </React.Fragment>} arrow placement="top">
@@ -1542,7 +1542,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 {boots === 0 ? <Typography>Grants 10% more runes when runecrafting.</Typography> : <Typography>Grants 1% more experience when runecrafting.</Typography>}
               </React.Fragment>} arrow placement="top">
@@ -1602,7 +1602,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Doubles experience when crafting fire runes. This effect lasts for the crafting of 1000 essence. You can only equip 1 pair of gloves at a time.</Typography>
               </React.Fragment>} arrow placement="top">
@@ -1624,7 +1624,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Craft {fireLvl < 4 ? ((fireLvl + 1) * 10) + "%" : "MAXED"} more fire runes.</Typography>
               </React.Fragment>} arrow placement="top">
@@ -1712,7 +1712,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Gives 50% extra experience per essence.</Typography>
               </React.Fragment>} arrow placement="top">
@@ -1766,7 +1766,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Craft {astralLvl < 3 ? ((astralLvl + 1) * 10) + "%" : "MAXED"} more astral runes.</Typography>
               </React.Fragment>} arrow placement="top">
@@ -1839,7 +1839,7 @@ export default function UpgradesSection(props) {
 
             {lawOutfit < 5 ? 
             <React.Fragment>
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <EtherealInfo set="law" owned={lawOutfit} />
               </React.Fragment>} arrow placement="top">
@@ -1867,7 +1867,7 @@ export default function UpgradesSection(props) {
             <br></br>
             </React.Fragment> : ""}
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Gain 50% more blood runes for the next 1000 blood runes crafted (also affects xp).</Typography>
               </React.Fragment>} arrow placement="top">
@@ -1896,7 +1896,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Craft {lawLvl < 2 ? ((lawLvl + 1) * 10) + "%" : "MAXED"} more law runes.</Typography>
               </React.Fragment>} arrow placement="top">
@@ -1952,7 +1952,7 @@ export default function UpgradesSection(props) {
 
             {bloodOutfit < 5 ? 
             <React.Fragment>
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <EtherealInfo set="blood" owned={bloodOutfit} />
               </React.Fragment>} arrow placement="top">
@@ -1980,7 +1980,7 @@ export default function UpgradesSection(props) {
             <br></br>
             </React.Fragment> : ""}
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Gives 100% extra experience per essence.</Typography>
               </React.Fragment>} arrow placement="top">
@@ -2040,7 +2040,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Grants the ability to convert elemental runes into other elemental runes.<br></br>(20 runes of one type is required to turn them into another rune)</Typography>
               </React.Fragment>} arrow placement="top">
@@ -2087,7 +2087,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Craft {bloodLvl < 1 ? "10%" : "MAXED"} more blood runes.</Typography>
               </React.Fragment>} arrow placement="top">
@@ -2123,7 +2123,7 @@ export default function UpgradesSection(props) {
             <br></br>
 
             {mode !== "zmi" ? 
-            <Tooltip title={
+            <Tooltip disableInteractive title={
               <React.Fragment>
                   <Typography>Gains access to the Ourania Altar. Gives 70% extra experience per essence, however, all crafted runes are random.<br></br>Bonus is multiplicative with essence upgrades.</Typography>
                 </React.Fragment>} arrow placement="top">
@@ -2190,7 +2190,7 @@ export default function UpgradesSection(props) {
 
               <br></br>
 
-              <Tooltip title={
+              <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Grants the ability to convert catalytic runes into other catalytic runes.<br></br>(20 runes of one type is required to turn them into another rune)</Typography>
               </React.Fragment>} arrow placement="top">
@@ -2231,7 +2231,7 @@ export default function UpgradesSection(props) {
 
             <br></br>
 
-              <Tooltip title={
+              <Tooltip disableInteractive title={
             <React.Fragment>
                 <Typography>Craft {wrathLvl < 1 ? "10%" : "MAXED"} more wrath runes.</Typography>
               </React.Fragment>} arrow placement="top">
@@ -2280,7 +2280,7 @@ export default function UpgradesSection(props) {
 
               {wrathOutfit < 5 ? 
               <React.Fragment>
-              <Tooltip title={
+              <Tooltip disableInteractive title={
               <React.Fragment>
                   <EtherealInfo set="wrath" owned={wrathOutfit} />
                 </React.Fragment>} arrow placement="top">
@@ -2310,7 +2310,7 @@ export default function UpgradesSection(props) {
 
               {(infinityOutfit < 5 && lawOutfit === 5 && bloodOutfit === 5 && wrathOutfit === 5) ? 
               <React.Fragment>
-              <Tooltip title={
+              <Tooltip disableInteractive title={
               <React.Fragment>
                   <EtherealInfo set="infinity" owned={infinityOutfit} />
                 </React.Fragment>} arrow placement="top">

@@ -258,7 +258,7 @@ export default function PrestigeSection(props) {
           role="presentation"
         >
             <List className="shop-grid">
-                <Tooltip title={
+                <Tooltip disableInteractive title={
                     <React.Fragment>
                         {(staff === "air" || staff === "earth" || staff === "water" || staff === "fire") ?
                         ((air + earth + water + fire - 9999 >= 10000 || astral + law + blood + wrath >= 10000) ? <Typography>Reset back to Lvl 1, converting all your runes into <font color="aqua">elemental</font> and <font color="yellow">catalytic</font> stones.</Typography>
@@ -310,7 +310,7 @@ export default function PrestigeSection(props) {
                     Upgrades
                 </Box>
 
-                <Tooltip title={
+                <Tooltip disableInteractive title={
                     <React.Fragment>
                         {runecraftCape === 0 ? <Typography>Grants a bonus +1 to your runecrafting level.</Typography> : runecraftCape === 1 ? <Typography>Ignores the level requirement to craft runes.</Typography> : <Typography>Runecrafting Cape already trimmed.</Typography>}
                         </React.Fragment>} arrow placement="top">
@@ -361,7 +361,7 @@ export default function PrestigeSection(props) {
                 
                 <br></br>
 
-                <Tooltip title={
+                <Tooltip disableInteractive title={
                     <React.Fragment>
                         <Typography>Allows you to runecraft two elemental runes from one essence, granting their combined XP.</Typography>
                         </React.Fragment>} arrow placement="top">
@@ -389,7 +389,7 @@ export default function PrestigeSection(props) {
 
                 <br></br>
 
-                <Tooltip title={
+                <Tooltip disableInteractive title={
                     <React.Fragment>
                         <Typography>Doubles experience and runes gained from crafting elemental runes. Requires elemental runes and law runes to charge.</Typography>
                         </React.Fragment>} arrow placement="top">
@@ -411,7 +411,7 @@ export default function PrestigeSection(props) {
 
                 <br></br>
 
-                <Tooltip title={
+                <Tooltip disableInteractive title={
                     <React.Fragment>
                         {autoclick < 8 ? <Typography>Requires Essence Miner MAX.</Typography> : smashing < 3 ? <Typography>Auto mines {10 * (smashing + 1)} essence every second.</Typography> : <Typography>Upgrade MAXED.</Typography>}
                         </React.Fragment>} arrow placement="top">
@@ -454,7 +454,7 @@ export default function PrestigeSection(props) {
                 
                 <br></br>
 
-                <Tooltip title={
+                <Tooltip disableInteractive title={
                     <React.Fragment>
                         <Typography>Grants 2 essence per click.</Typography>
                         </React.Fragment>} arrow placement="top">
@@ -482,7 +482,7 @@ export default function PrestigeSection(props) {
 
                 <br></br>
 
-                <Tooltip title={
+                <Tooltip disableInteractive title={
                     <React.Fragment>
                         <Typography>Grants a random rune every time an essence is mined.</Typography>
                         </React.Fragment>} arrow placement="top">
@@ -510,7 +510,7 @@ export default function PrestigeSection(props) {
 
                 <br></br>
 
-                <Tooltip title={
+                <Tooltip disableInteractive title={
                     <React.Fragment>
                         <Typography>Grants double XP when runecrafting.</Typography>
                         </React.Fragment>} arrow placement="top">
@@ -539,7 +539,7 @@ export default function PrestigeSection(props) {
 
                 <br></br>
 
-                <Tooltip title={
+                <Tooltip disableInteractive title={
                     <React.Fragment>
                         <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
                         </React.Fragment>} arrow placement="top">
@@ -568,7 +568,7 @@ export default function PrestigeSection(props) {
 
                 <br></br>
 
-                <Tooltip title={
+                <Tooltip disableInteractive title={
                     <React.Fragment>
                         <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
                         </React.Fragment>} arrow placement="top">
@@ -597,7 +597,7 @@ export default function PrestigeSection(props) {
 
                 <br></br>
                 
-                <Tooltip title={
+                <Tooltip disableInteractive title={
                     <React.Fragment>
                         <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
                         </React.Fragment>} arrow placement="top">
@@ -626,7 +626,7 @@ export default function PrestigeSection(props) {
 
                 <br></br>
 
-                <Tooltip title={
+                <Tooltip disableInteractive title={
                     <React.Fragment>
                         <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
                         </React.Fragment>} arrow placement="top">
@@ -655,7 +655,7 @@ export default function PrestigeSection(props) {
 
                 <br></br>
                 
-                <Tooltip title={
+                <Tooltip disableInteractive title={
                     <React.Fragment>
                         <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
                         </React.Fragment>} arrow placement="top">
@@ -686,7 +686,7 @@ export default function PrestigeSection(props) {
 
                 {lawOutfit === 5 ? 
                 <React.Fragment>
-                <Tooltip title={
+                <Tooltip disableInteractive title={
                     <React.Fragment>
                         <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
                         </React.Fragment>} arrow placement="top">
@@ -720,7 +720,7 @@ export default function PrestigeSection(props) {
 
                 {bloodOutfit === 5 ? 
                 <React.Fragment>
-                <Tooltip title={
+                <Tooltip disableInteractive title={
                     <React.Fragment>
                         <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
                         </React.Fragment>} arrow placement="top">
@@ -754,7 +754,7 @@ export default function PrestigeSection(props) {
 
                 {wrathOutfit === 5 ? 
                 <React.Fragment>
-                <Tooltip title={
+                <Tooltip disableInteractive title={
                     <React.Fragment>
                         <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
                         </React.Fragment>} arrow placement="top">

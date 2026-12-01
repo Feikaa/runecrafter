@@ -122,14 +122,14 @@ export default function RunesSection(props) {
             <div className="rune-pouch">
             {RUNE_LIST.map(([name, icon, staffIcon]) => (
               staff === name ?
-                <Tooltip key={name} arrow title={<Typography>{name.charAt(0).toUpperCase() + name.slice(1)} staff: unlimited {name} runes</Typography>}>
+                <Tooltip disableInteractive key={name} arrow title={<Typography>{name.charAt(0).toUpperCase() + name.slice(1)} staff: unlimited {name} runes</Typography>}>
                   <div className="rune-slot">
                     <img src={staffIcon} alt={name + " staff"}></img>
                     <span className="rune-count" style={{color: "#00ff80"}}>&infin;</span>
                   </div>
                 </Tooltip>
               :
-                <Tooltip key={name} arrow title={<Typography>{formatNumber(runes[name])} {name} runes</Typography>}>
+                <Tooltip disableInteractive key={name} arrow title={<Typography>{formatNumber(runes[name])} {name} runes</Typography>}>
                   <div className="rune-slot">
                     <img src={icon} alt={name + " runes"}></img>
                     <span className="rune-count" style={{color: stackColor(runes[name])}}>{formatStack(runes[name])}</span>
@@ -139,13 +139,13 @@ export default function RunesSection(props) {
             {prestige >= 1 ?
             <React.Fragment>
               <div className="rune-pouch-divider"></div>
-              <Tooltip arrow title={<Typography>{formatNumber(elemental)} elemental stones</Typography>}>
+              <Tooltip disableInteractive arrow title={<Typography>{formatNumber(elemental)} elemental stones</Typography>}>
                 <div className="rune-slot">
                   <img src={elementalStone} alt="Elemental stones"></img>
                   <span className="rune-count" style={{color: stackColor(elemental)}}>{formatStack(elemental)}</span>
                 </div>
               </Tooltip>
-              <Tooltip arrow title={<Typography>{formatNumber(catalytic)} catalytic stones</Typography>}>
+              <Tooltip disableInteractive arrow title={<Typography>{formatNumber(catalytic)} catalytic stones</Typography>}>
                 <div className="rune-slot">
                   <img src={catalyticStone} alt="Catalytic stones" width="25px" height="27px"></img>
                   <span className="rune-count" style={{color: stackColor(catalytic)}}>{formatStack(catalytic)}</span>
@@ -175,7 +175,7 @@ export default function RunesSection(props) {
               <Box>
               &nbsp;
               </Box>
-              <Tooltip arrow title={
+              <Tooltip disableInteractive arrow title={
                 <React.Fragment>
                   <Typography color="blue" sx={{fontWeight: "bold"}}>Law Ethereal Set</Typography>
                   <ul>
@@ -201,7 +201,7 @@ export default function RunesSection(props) {
               <Box>
               &nbsp;
               </Box>
-              <Tooltip arrow title={
+              <Tooltip disableInteractive arrow title={
                 <React.Fragment>
                   <Typography color="red" sx={{fontWeight: "bold"}}>Blood Ethereal Set</Typography>
                   <ul>
@@ -227,7 +227,7 @@ export default function RunesSection(props) {
               <Box>
               &nbsp;
               </Box>
-              <Tooltip arrow title={
+              <Tooltip disableInteractive arrow title={
                 <React.Fragment>
                   <Typography color="black" sx={{fontWeight: "bold"}}>Wrath Ethereal Set</Typography>
                   <ul>
@@ -253,7 +253,7 @@ export default function RunesSection(props) {
               <Box>
               &nbsp;
               </Box>
-              <Tooltip arrow title={
+              <Tooltip disableInteractive arrow title={
                 <React.Fragment>
                   <Typography color="purple" sx={{fontWeight: "bold"}}>Infinity Ethereal Set</Typography>
                   <ul>

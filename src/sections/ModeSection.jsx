@@ -65,7 +65,7 @@ export default function ModeSection(props) {
                     <DialogActions>
                         {mode === "normal" ? 
                         <React.Fragment>
-                        <Tooltip title={
+                        <Tooltip disableInteractive title={
                             <React.Fragment>
                                 <Typography>A mode where you're too good for Prestige.</Typography>
                             </React.Fragment>} arrow placement="bottom">
@@ -79,7 +79,7 @@ export default function ModeSection(props) {
                             </span>
                         </Tooltip>
 
-                        <Tooltip title={
+                        <Tooltip disableInteractive title={
                             <React.Fragment>
                                 <Typography>A mode where you only have access to the Ourania Altar.</Typography>
                               </React.Fragment>} arrow placement="bottom">
@@ -96,7 +96,7 @@ export default function ModeSection(props) {
                         :
                         mode === "zmi" ?
                         <React.Fragment>
-                        <Tooltip title={
+                        <Tooltip disableInteractive title={
                             <React.Fragment>
                                 <Typography>The default mode.</Typography>
                             </React.Fragment>} arrow placement="bottom">
@@ -110,7 +110,7 @@ export default function ModeSection(props) {
                             </span>
                         </Tooltip>
 
-                        <Tooltip title={
+                        <Tooltip disableInteractive title={
                             <React.Fragment>
                                 <Typography>A mode where you're too good for Prestige.</Typography>
                             </React.Fragment>} arrow placement="bottom">
@@ -126,7 +126,7 @@ export default function ModeSection(props) {
                         </React.Fragment>
                         :
                         <React.Fragment>
-                        <Tooltip title={
+                        <Tooltip disableInteractive title={
                             <React.Fragment>
                                 <Typography>The default mode.</Typography>
                             </React.Fragment>} arrow placement="bottom">
@@ -140,7 +140,7 @@ export default function ModeSection(props) {
                             </span>
                         </Tooltip>
 
-                        <Tooltip title={
+                        <Tooltip disableInteractive title={
                             <React.Fragment>
                                 <Typography>A mode where you only have access to the Ourania Altar.</Typography>
                               </React.Fragment>} arrow placement="bottom">
