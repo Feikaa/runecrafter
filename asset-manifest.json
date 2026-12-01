@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/runecrafter/static/css/main.dadd7119.css",
-    "main.js": "/runecrafter/static/js/main.d0b4ca05.js",
+    "main.css": "/runecrafter/static/css/main.3a8f5a64.css",
+    "main.js": "/runecrafter/static/js/main.6d6d7cbf.js",
     "static/js/787.132333bb.chunk.js": "/runecrafter/static/js/787.132333bb.chunk.js",
     "static/media/dark_essence_click.png": "/runecrafter/static/media/dark_essence_click.868021d629f123f222da.png",
     "static/media/craft.wav": "/runecrafter/static/media/craft.924d55b5e627cf4bac3d.wav",
@@ -84,12 +84,12 @@
     "static/media/click.mp3": "/runecrafter/static/media/click.e1e7ced0df9214d6bf1f.mp3",
     "index.html": "/runecrafter/index.html",
     "static/media/zmi.ico": "/runecrafter/static/media/zmi.a07d785c883f7fab9068.ico",
-    "main.dadd7119.css.map": "/runecrafter/static/css/main.dadd7119.css.map",
-    "main.d0b4ca05.js.map": "/runecrafter/static/js/main.d0b4ca05.js.map",
+    "main.3a8f5a64.css.map": "/runecrafter/static/css/main.3a8f5a64.css.map",
+    "main.6d6d7cbf.js.map": "/runecrafter/static/js/main.6d6d7cbf.js.map",
     "787.132333bb.chunk.js.map": "/runecrafter/static/js/787.132333bb.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.dadd7119.css",
-    "static/js/main.d0b4ca05.js"
+    "static/css/main.3a8f5a64.css",
+    "static/js/main.6d6d7cbf.js"
   ]
 }
