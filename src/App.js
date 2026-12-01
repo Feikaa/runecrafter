@@ -47,10 +47,16 @@ function App() {
   const suffix = mode === "normal" ? "" : mode;
   const load = (key, fallback) => loadValue(key, suffix, fallback);
 
+  // Each inventory slot remembers which essence it holds, so switching or buying
+  // a new essence type doesn't have to empty the inventory.
   const [inventory, setInventory] = useState(() => {
-    const count = Math.min(28, Number(load("inventory", 0)) || 0);
-    const type = load("essenceType", "rune_essence");
-    return Array.from({ length: count }, (_, i) => <Item key={i} item={type} />);
+    let types = load("inventoryitems", null);
+    if (!Array.isArray(types)) {
+      // Older saves only stored a count of the current essence type.
+      const count = Math.min(28, Number(load("inventory", 0)) || 0);
+      types = Array(count).fill(load("essenceType", "rune_essence"));
+    }
+    return types.slice(0, 28).map((type, i) => <Item key={i} item={type} />);
   });
   const [progress, setProgress] = useState(() => load("progress", 0));
   const [lvl, setLvl] = useState(() => load("lvl", 1));
@@ -74,6 +80,8 @@ function App() {
 
   const [runename, setRunename] = useState('none');
   const [extra, setExtra] = useState(() => load("extra", 0));
+  // Essence type in the pouches. If types get mixed it keeps the lower-XP one.
+  const [pouchType, setPouchType] = useState(() => load("pouchtype", ""));
 
   const [autoclick, setAutoclick] = useState(() => load("autoclick", 0));
   const [airLvl, setAirLvl] = useState(() => load("airlvl", 0));
@@ -163,7 +171,7 @@ const theme = createTheme({
   function save() {
     if (isSaveSkipped()) return;
     const values = {
-      inventory: inventory.length, progress, lvl, prestige, pBoost, xp, totalxp,
+      inventory: inventory.length, inventoryitems: inventory.map((item) => item.props.item), pouchtype: pouchType, progress, lvl, prestige, pBoost, xp, totalxp,
       air, earth, water, fire, astral, law, blood, wrath,
       elemental, catalytic, extra,
       airgloves: airGloves, earthgloves: earthGloves, watergloves: waterGloves, firegloves: fireGloves,
@@ -226,9 +234,12 @@ const theme = createTheme({
 
   const handleRadioChange = (event) => {
     setEssenceType(event.target.value);
-    setInventory([]);
-    setExtra(0);
   }
+
+  // Empty pouches have no essence type.
+  useEffect(() => {
+    if (extra === 0 && pouchType !== "") setPouchType("");
+  }, [extra, pouchType]);
 
   const openExport = () => {
     save();
@@ -297,16 +308,6 @@ const theme = createTheme({
         </div>
       </div>
 
-      {(!daeyalt && !dark) ? "" : <FormControl className="panel essence-picker">
-        <FormLabel sx={{ color: "#ff981f", textAlign: "left", "&.Mui-focused": { color: "#ff981f" } }}>Essence</FormLabel>
-        <RadioGroup
-          value={essenceType}
-          onChange={handleRadioChange}>
-          <FormControlLabel value="rune_essence" control={<Radio size="small" />} label="Rune"></FormControlLabel>
-          {daeyalt ? <FormControlLabel value="daeyalt_essence" control={<Radio size="small" />} label="Daeyalt (1.5x XP)"></FormControlLabel> : ""}
-          {dark ? <FormControlLabel value="dark_essence" control={<Radio size="small" />} label="Dark (2x XP)"></FormControlLabel> : ""}
-        </RadioGroup>
-      </FormControl>}
 
         <Dialog open={open} onClose={() => setOpen(false)}>
             <DialogTitle color="red">
@@ -404,13 +405,24 @@ const theme = createTheme({
                     lawOutfit={lawOutfit} bloodOutfit={bloodOutfit} wrathOutfit={wrathOutfit} infinityOutfit={infinityOutfit}
                     staff={staff}
                     timer={timer} setTimer={setTimer}/>
-      <ClickSection mute={mute} inventory={inventory} setInventory={setInventory} autoclick={autoclick} smashing={smashing} pouch={pouch} extra={extra} setExtra={setExtra} essenceType={essenceType}
+      {(!daeyalt && !dark) ? "" : <FormControl className="panel essence-picker">
+        <FormLabel sx={{ color: "#ff981f", textAlign: "left", "&.Mui-focused": { color: "#ff981f" } }}>Essence</FormLabel>
+        <RadioGroup
+          className="essence-options"
+          value={essenceType}
+          onChange={handleRadioChange}>
+          <FormControlLabel value="rune_essence" control={<Radio size="small" />} label="Rune"></FormControlLabel>
+          {daeyalt ? <FormControlLabel value="daeyalt_essence" control={<Radio size="small" />} label="Daeyalt (1.5x XP)"></FormControlLabel> : ""}
+          {dark ? <FormControlLabel value="dark_essence" control={<Radio size="small" />} label="Dark (2x XP)"></FormControlLabel> : ""}
+        </RadioGroup>
+      </FormControl>}
+      <ClickSection pouchType={pouchType} setPouchType={setPouchType} mute={mute} inventory={inventory} setInventory={setInventory} autoclick={autoclick} smashing={smashing} pouch={pouch} extra={extra} setExtra={setExtra} essenceType={essenceType}
                     primordial={primordial} pegasian={pegasian}
                     air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral}
                     law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
                     bonus={bonus}
                     bloodOutfit={bloodOutfit} lawOutfit={lawOutfit} wrathOutfit={wrathOutfit} infinityOutfit={infinityOutfit}/>
-      <RunecraftSection mute={mute} lvl={lvl} setLvl={setLvl} prestige={prestige} pBoost={pBoost} inventory={inventory} setInventory={setInventory} xp={xp} setXp={setXp} totalxp={totalxp} setTotalxp={setTotalxp} 
+      <RunecraftSection pouchType={pouchType} mute={mute} lvl={lvl} setLvl={setLvl} prestige={prestige} pBoost={pBoost} inventory={inventory} setInventory={setInventory} xp={xp} setXp={setXp} totalxp={totalxp} setTotalxp={setTotalxp} 
                         progress={progress} setProgress={setProgress}
                         air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral}
                         law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}

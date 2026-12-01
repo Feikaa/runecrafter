@@ -8,6 +8,7 @@ import darkEssence from "../icons/dark_essence_click.png";
 import clickAudio from "../audio/click.mp3";
 import useInterval from "react-useinterval";
 import { playSound, preloadSound } from "../sound";
+import { lowerEssence } from "../util";
 
 preloadSound(clickAudio);
 
@@ -23,7 +24,7 @@ export default function ClickSection(props) {
 
     const {
         mute, inventory, setInventory, autoclick, smashing, pouch, extra, setExtra,
-        primordial, pegasian, bonus, bloodOutfit, lawOutfit, wrathOutfit, infinityOutfit, essenceType,
+        primordial, pegasian, bonus, bloodOutfit, lawOutfit, wrathOutfit, infinityOutfit, essenceType, setPouchType,
     } = props;
 
     const setters = {
@@ -74,6 +75,7 @@ export default function ClickSection(props) {
             playClick();
             setShake(true);
             setExtra((e) => Math.min(capacity, e + perClick));
+            setPouchType((t) => lowerEssence(t, essenceType));
             return Math.min(perClick, capacity - extra);
         }
         return 0;

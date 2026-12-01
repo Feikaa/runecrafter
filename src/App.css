@@ -95,6 +95,38 @@
   color: white;
 }
 
+/* Small screens: put the essence picker in the page above the rock instead
+   of floating over the menus. */
+@media (max-width: 1110px) {
+  .essence-picker {
+    position: static !important;
+    display: flex !important;
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    flex-direction: row !important;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 10px;
+    margin: 10px auto 0 !important;
+    padding: 4px 12px !important;
+  }
+
+  .essence-picker .MuiFormLabel-root {
+    margin: 0;
+  }
+
+  .essence-options.MuiFormGroup-root {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .essence-options .MuiFormControlLabel-root {
+    margin-right: 6px;
+  }
+}
+
 /* Title */
 .title {
   display: inline-flex;

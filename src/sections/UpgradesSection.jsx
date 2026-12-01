@@ -1,6 +1,7 @@
 import { Box, Dialog, IconButton, Button, List, Grid, Tooltip, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import "../styles/Shop.scss";
+import EtherealInfo from "./EtherealInfo";
 import React, { useState } from "react";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import airRune from "../icons/air_rune_small.png";
@@ -1714,10 +1715,9 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Gives 50% extra experience per essence.</Typography>
-                <Typography sx={{color: "red"}}>WARNING: WILL EMPTY YOUR INVENTORY AND POUCH</Typography>
               </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
-            <Button key={"auto altar"} sx={{border: 1, color: "green", height: "109px", width: "250px"}} disabled={daeyalt ? true : air < 500 ? true : earth < 500 ? true : 
+            <Button key={"auto altar"} sx={{border: 1, color: "green", height: "109px", width: "250px"}} disabled={daeyalt ? true : air < 500 ? true : earth < 500 ? true : water < 500 ? true : 
             fire < 500 ? true : law < 500 ? true : astral < 500 ? true : false} onClick={() => {
               setAir(air - 500);
               setEarth(earth - 500);
@@ -1727,8 +1727,6 @@ export default function UpgradesSection(props) {
               setAstral(astral - 500);
               setEssenceType("daeyalt_essence");
               setDaeyalt(true);
-              setInventory([]);
-              setExtra(0);
             }}>
               Daeyalt Essence <img src={daeyaltEssence} alt="Daeyalt essence" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
@@ -1843,7 +1841,7 @@ export default function UpgradesSection(props) {
             <React.Fragment>
             <Tooltip title={
             <React.Fragment>
-                <Typography>Part of the Law Ethereal Outfit.</Typography>
+                <EtherealInfo set="law" owned={lawOutfit} />
               </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={lawOutfit === 5 ? true : law < 3000 ? true : false} onClick={() => {
@@ -1956,7 +1954,7 @@ export default function UpgradesSection(props) {
             <React.Fragment>
             <Tooltip title={
             <React.Fragment>
-                <Typography>Part of the Blood Ethereal Outfit.</Typography>
+                <EtherealInfo set="blood" owned={bloodOutfit} />
               </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={bloodOutfit === 5 ? true : blood < 3000 ? true : false} onClick={() => {
@@ -1985,10 +1983,9 @@ export default function UpgradesSection(props) {
             <Tooltip title={
             <React.Fragment>
                 <Typography>Gives 100% extra experience per essence.</Typography>
-                <Typography sx={{color: "red"}}>WARNING: WILL EMPTY YOUR INVENTORY AND POUCH</Typography>
               </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
-            <Button key={"auto altar"} sx={{border: 1, color: "green", height: "163.5px", width: "250px"}} disabled={dark ? true : air < 1000 ? true : earth < 1000 ? true : 
+            <Button key={"auto altar"} sx={{border: 1, color: "green", height: "163.5px", width: "250px"}} disabled={dark ? true : air < 1000 ? true : earth < 1000 ? true : water < 1000 ? true : 
             fire < 1000 ? true : law < 1000 ? true : astral < 1000 ? true : blood < 1000 ? true : false} onClick={() => {
               setAir(air - 1000);
               setEarth(earth - 1000);
@@ -1999,8 +1996,6 @@ export default function UpgradesSection(props) {
               setBlood(blood - 1000);
               setEssenceType("dark_essence");
               setDark(true);
-              setInventory([]);
-              setExtra(0);
             }}>
               Dark Essence <img src={darkEssence} alt="Dark essence" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
@@ -2133,7 +2128,7 @@ export default function UpgradesSection(props) {
                   <Typography>Gains access to the Ourania Altar. Gives 70% extra experience per essence, however, all crafted runes are random.<br></br>Bonus is multiplicative with essence upgrades.</Typography>
                 </React.Fragment>} arrow placement="top">
                 <span style={{width: "250px", display: "block"}}>
-              <Button key={"auto altar"} sx={{border: 1, color: "green", height: "163.5px", width: "250px"}} disabled={ouraniaAltar ? true : air < 5000 ? true : earth < 5000 ? true : 
+              <Button key={"auto altar"} sx={{border: 1, color: "green", height: "163.5px", width: "250px"}} disabled={ouraniaAltar ? true : air < 5000 ? true : earth < 5000 ? true : water < 5000 ? true : 
               fire < 5000 ? true : law < 5000 ? true : astral < 5000 ? true : blood < 5000 ? true : wrath < 5000 ? true : false} onClick={() => {
                 setAir(air - 5000);
                 setEarth(earth - 5000);
@@ -2144,8 +2139,6 @@ export default function UpgradesSection(props) {
                 setBlood(blood - 5000);
                 setWrath(wrath - 5000);
                 setOuraniaAltar(true);
-                setInventory([]);
-                setExtra(0);
               }}>
                 Ourania Altar <img src={zmiAltar} alt="Ourania Altar" height="32px" width="32px"></img>
                 <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
@@ -2289,7 +2282,7 @@ export default function UpgradesSection(props) {
               <React.Fragment>
               <Tooltip title={
               <React.Fragment>
-                  <Typography>Part of the Wrath Ethereal Outfit.</Typography>
+                  <EtherealInfo set="wrath" owned={wrathOutfit} />
                 </React.Fragment>} arrow placement="top">
                 <span style={{width: "250px", display: "block"}}>
               <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={wrathOutfit === 5 ? true : wrath < 3000 ? true : false} onClick={() => {
@@ -2319,7 +2312,7 @@ export default function UpgradesSection(props) {
               <React.Fragment>
               <Tooltip title={
               <React.Fragment>
-                  <Typography>A powerful outfit piece created from the combined powers of all 3 ethereal outfits.</Typography>
+                  <EtherealInfo set="infinity" owned={infinityOutfit} />
                 </React.Fragment>} arrow placement="top">
                 <span style={{width: "250px", display: "block"}}>
               <Button key={"auto altar"} sx={{border: 1, color: "green", height: (infinityOutfit === 0 || infinityOutfit === 2) ? "109px" : "163.5px", width: "250px"}} disabled={infinityOutfit === 5 ? true : law < 3000 ? true : blood < 3000 ? true : wrath < 3000 ? true : false} onClick={() => {

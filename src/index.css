@@ -29,3 +29,27 @@ body, button, input, textarea, select,
 .MuiMenuItem-root, .MuiDialogTitle-root, .MuiDialogContentText-root, .MuiTooltip-tooltip, .Toastify__toast {
   font-family: 'RuneScape', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
+
+/* No text/image highlighting, long-press menus or tap flashes anywhere in the game */
+*, *::before, *::after {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+/* ...except text fields, so save codes can still be copied and pasted */
+input, textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* Disable pinch / double-tap zoom on touch screens */
+html, body {
+  touch-action: pan-x pan-y;
+}

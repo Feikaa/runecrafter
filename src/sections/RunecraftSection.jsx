@@ -35,7 +35,7 @@ import craftAudio from "../audio/craft.wav";
 import React, { useCallback, useEffect, useState } from "react";
 import LevelUpPopup, { ChatboxNotice } from "./LevelUpPopup";
 import "../styles/RunecraftSection.scss";
-import { formatNumber } from "../util";
+import { formatNumber, ESSENCE_XP } from "../util";
 import { playSound, preloadSound } from "../sound";
 
 preloadSound(craftAudio);
@@ -102,7 +102,7 @@ export default function RunecraftSection(props) {
         pouch, extra, setExtra, ringofElements, ringCharge, setRingCharge,
         hat, top, bottom, boots, bonus, setBonus,
         lawOutfit, bloodOutfit, wrathOutfit, infinityOutfit,
-        staff, setStaff, runecraftCape, combination, essenceType, eternal,
+        staff, setStaff, runecraftCape, combination, essenceType, eternal, pouchType,
     } = props;
 
     const setters = {
@@ -168,7 +168,12 @@ export default function RunecraftSection(props) {
     }
 
     function essenceBoost() {
-        let boost = essenceType === "daeyalt_essence" ? 1.5 : essenceType === "dark_essence" ? 2 : 1;
+        // Average XP bonus over everything being crafted: each inventory slot uses
+        // its own essence type, pouch essence uses the pouch's type.
+        const count = inventory.length + extra;
+        const total = inventory.reduce((sum, item) => sum + (ESSENCE_XP[item.props.item] || 1), 0)
+            + extra * (ESSENCE_XP[pouchType || essenceType] || 1);
+        let boost = count > 0 ? total / count : 1;
         if (eternal) boost *= 2;
         return boost;
     }

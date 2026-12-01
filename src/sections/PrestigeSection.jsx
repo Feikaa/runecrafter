@@ -155,6 +155,8 @@ export default function PrestigeSection(props) {
         localStorage.setItem("pBoost" + currentMode, pBoost + elem + cata);
 
         localStorage.removeItem("inventory" + currentMode);
+        localStorage.removeItem("inventoryitems" + currentMode);
+        localStorage.removeItem("pouchtype" + currentMode);
         localStorage.removeItem("progress" + currentMode);
         localStorage.removeItem("lvl" + currentMode);
         localStorage.removeItem("xp" + currentMode);

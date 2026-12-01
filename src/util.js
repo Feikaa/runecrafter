@@ -48,3 +48,18 @@ export function stackColor(n) {
 export function formatNumber(n) {
     return Math.floor(n || 0).toLocaleString();
 }
+
+// XP multiplier for each essence type.
+export const ESSENCE_XP = {
+    rune_essence: 1,
+    daeyalt_essence: 1.5,
+    dark_essence: 2,
+};
+
+// Of two essence types, the one that gives less XP (used for mixed pouches,
+// so pouch essence can never be "upgraded" by switching type).
+export function lowerEssence(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+    return (ESSENCE_XP[a] || 1) <= (ESSENCE_XP[b] || 1) ? a : b;
+}
