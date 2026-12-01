@@ -278,22 +278,22 @@ const theme = createTheme({
       <div className="top-bar">
         <div className="top-bar-group">
           <Tooltip title="Save (also autosaves every 30s and when you leave)">
-            <Button startIcon={<SaveIcon />} onClick={() => { save(); notify("Progress Saved!"); }}>Save</Button>
+            <Button className="osrs-button header-button" startIcon={<SaveIcon />} onClick={() => { save(); notify("Progress Saved!"); }}>Save</Button>
           </Tooltip>
           <Tooltip title={mute ? "Unmute" : "Mute"}>
-            <IconButton color="primary" onClick={() => setMute(!mute)}>
+            <IconButton className="osrs-icon-button" color="primary" onClick={() => setMute(!mute)}>
               {mute ? <VolumeOffIcon /> : <VolumeUpIcon />}
             </IconButton>
           </Tooltip>
           <Tooltip title="Export save (backup / move to another browser)">
-            <IconButton color="primary" onClick={openExport}><FileDownloadIcon /></IconButton>
+            <IconButton className="osrs-icon-button" color="primary" onClick={openExport}><FileDownloadIcon /></IconButton>
           </Tooltip>
           <Tooltip title="Import save">
-            <IconButton color="primary" onClick={() => { setImportText(""); setImportOpen(true); }}><FileUploadIcon /></IconButton>
+            <IconButton className="osrs-icon-button" color="primary" onClick={() => { setImportText(""); setImportOpen(true); }}><FileUploadIcon /></IconButton>
           </Tooltip>
         </div>
         <div className="top-bar-group">
-          <Button color="error" startIcon={<RestartAltIcon />} onClick={() => setOpen(true)}>Reset</Button>
+          <Button className="osrs-button header-button danger" color="error" startIcon={<RestartAltIcon />} onClick={() => setOpen(true)}>Reset</Button>
         </div>
       </div>
 
