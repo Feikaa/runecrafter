@@ -210,6 +210,12 @@ export default function PrestigeSection(props) {
         localStorage.removeItem("essenceType" + currentMode);
         localStorage.removeItem("daeyalt" + currentMode);
         localStorage.removeItem("dark" + currentMode);
+
+        // The Scar (runic extracts) is per run.
+        localStorage.removeItem("scar" + currentMode);
+        localStorage.removeItem("tainted" + currentMode);
+        localStorage.removeItem("extracts" + currentMode);
+        localStorage.removeItem("useextracts" + currentMode);
     
         if (currentMode !== "zmi") {
           localStorage.removeItem("autoaltar" + currentMode);

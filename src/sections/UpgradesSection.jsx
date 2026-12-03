@@ -92,6 +92,7 @@ import zmiAltar from "../icons/ourania_altar.png";
 import DemonOffer from "../icons/demon_offer.png";
 import SinisterOffer from "../icons/sinister_offer.png";
 import { shopClickLogger } from "../logger";
+import { SCAR_COST, TAINTED_ICON } from "../extracts";
 
 export default function UpgradesSection(props) {
 
@@ -126,6 +127,8 @@ export default function UpgradesSection(props) {
     const setCosmic = props.setCosmic;
     const battlestaff = props.battlestaff;
     const setBattlestaff = props.setBattlestaff;
+    const scar = props.scar;
+    const setScar = props.setScar;
 
     const airGloves = props.airGloves;
     const setAirGloves = props.setAirGloves;
@@ -282,6 +285,40 @@ export default function UpgradesSection(props) {
     const STAFF_RUNE_COST = 30000;
     const STAFF_COSMIC_COST = 10000;
     const UNLIMITED = 100000; // stand-in amount the shop uses for the staff's rune
+
+    // The Scar: unlocks mining tainted essence and making runic extracts this run.
+    function renderScarAccess() {
+        const have = { air, earth, water, fire, astral, cosmic, law, blood, wrath };
+        const set = { air: setAir, earth: setEarth, water: setWater, fire: setFire, astral: setAstral, cosmic: setCosmic, law: setLaw, blood: setBlood, wrath: setWrath };
+        const icons = { air: airRune, earth: earthRune, water: waterRune, fire: fireRune, astral: astralRune, cosmic: cosmicRune, law: lawRune, blood: bloodRune, wrath: wrathRune };
+        const canBuy = !scar && SCAR_COST.every(([r, n]) => have[r] >= n);
+        return (
+            <React.Fragment>
+            <Tooltip disableInteractive arrow placement="top" title={
+              <React.Fragment>
+                <Typography>{scar ? "You can already mine at the Scar." : "Unlocks the Scar: mine tainted essence chunks and turn them into runic extracts, which add bonus runes when crafting."}</Typography>
+                <Typography variant="body2" sx={{ color: "#c8b99a" }}>Resets when you prestige.</Typography>
+              </React.Fragment>}>
+              <span style={{width: "250px", display: "block"}}>
+            <Button sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={!canBuy} onClick={() => {
+              for (const [r, n] of SCAR_COST) set[r]((v) => v - n);
+              setScar(true);
+            }}>
+              Scar Access&nbsp; <img src={TAINTED_ICON} alt="Tainted essence" height="28px" width="30px"></img>
+              <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
+                {SCAR_COST.map(([r, n]) => (
+                  <Box key={r} sx={{border: 1, width: "48px", color: scar ? "black" : have[r] >= n ? "#3fd35f" : "#ff5a4d"}}>
+                    <img src={icons[r]} alt={r.charAt(0).toUpperCase() + r.slice(1) + " Rune Amount"}></img>
+                    {n}
+                  </Box>
+                ))}
+              </Grid>
+            </Button>
+            </span>
+            </Tooltip>
+            </React.Fragment>
+        );
+    }
 
     function renderStaves() {
         const staves = {
@@ -2541,6 +2578,8 @@ export default function UpgradesSection(props) {
 
               <br></br>
               </React.Fragment> : ""}
+
+              {mode !== "zmi" ? renderScarAccess() : ""}
 
               {mode !== "zmi" ? renderStaves() : ""}
 

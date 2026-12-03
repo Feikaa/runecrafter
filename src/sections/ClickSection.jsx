@@ -10,6 +10,7 @@ import useInterval from "react-useinterval";
 import { playSound, preloadSound } from "../sound";
 import { lowerEssence } from "../util";
 import { recordClick } from "../logger";
+import { TAINTED_ICON, TAINTED_PER_CHUNK } from "../extracts";
 
 preloadSound(clickAudio);
 
@@ -20,6 +21,7 @@ const ESSENCE_IMAGES = {
     rune_essence: runeEssence,
     daeyalt_essence: daeyaltEssence,
     dark_essence: darkEssence,
+    tainted_essence: TAINTED_ICON,
 };
 
 export default function ClickSection(props) {
@@ -59,6 +61,15 @@ export default function ClickSection(props) {
 
     // Returns how much essence was mined.
     function doClick() {
+        // The Scar: mining tainted essence chunks for runic extracts. They don't
+        // go in the inventory, so mining never stops for a full inventory.
+        if (essenceType === "tainted_essence") {
+            const chunks = primordial && Math.random() < 0.5 ? 2 : 1;
+            playClick();
+            setShake(true);
+            if (props.setTainted) props.setTainted((t) => t + chunks * TAINTED_PER_CHUNK);
+            return chunks;
+        }
         // Pegasian crystal: each mine also crafts a random rune.
         if (pegasian && (inventory.length < 28 || extra < capacity)) {
             craftRandomRune();
@@ -114,7 +125,8 @@ export default function ClickSection(props) {
         };
     }, (smashing > 0) ? (1000 / (10 * smashing)) : (autoclick ? 1000 / autoclick : null));
 
-    const full = inventory.length >= 28 && extra >= capacity;
+    const mineTainted = essenceType === "tainted_essence";
+    const full = !mineTainted && inventory.length >= 28 && extra >= capacity;
 
     return (
         <Box className="click-area">
@@ -123,7 +135,7 @@ export default function ClickSection(props) {
                 draggable="false"
                 src={ESSENCE_IMAGES[essenceType] || runeEssence}
                 alt="Click to mine essence"
-                className={"essence" + (shake ? " shake" : "") + (full ? " full" : "")}
+                className={"essence" + (shake ? " shake" : "") + (full ? " full" : "") + (mineTainted ? " pixelated" : "")}
                 onClick={(e) => {
                     recordClick();
                     const mined = doClick();
@@ -137,11 +149,11 @@ export default function ClickSection(props) {
             {pops.map((p) => (
                 <span key={p.id} className="click-pop" style={{ left: p.x, top: p.y }}
                     onAnimationEnd={() => setPops((all) => all.filter((x) => x.id !== p.id))}>
-                    +{p.n}<img src={ITEM_ICONS[essenceType]} alt=""></img>
+                    +{p.n}<img src={mineTainted ? TAINTED_ICON : ITEM_ICONS[essenceType]} alt=""></img>
                 </span>
             ))}
             <div className="click-hint">
-                {full ? "Inventory full - craft some runes!" : "Click the essence to mine it"}
+                {full ? "Inventory full - craft some runes!" : mineTainted ? "Mining tainted essence chunks for extracts" : "Click the essence to mine it"}
             </div>
         </Box>
     )

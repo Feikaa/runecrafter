@@ -25,6 +25,8 @@ import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import zmiIcon from "./icons/zmi.ico";
 import ironmanIcon from "./icons/ironman.ico";
 import LogSection from "./sections/LogSection";
+import ScarSection from "./sections/ScarSection";
+import { emptyExtracts } from "./extracts";
 import { initLog } from "./logger";
 import { PRESTIGE_LEVEL } from "./prestige";
 import { loadValue, isSaveSkipped, reloadWithoutSaving, emptyStats, normalizeStats, addStats } from "./util";
@@ -103,6 +105,11 @@ function App() {
   const [essenceType, setEssenceType] = useState(() => load("essenceType", "rune_essence"));
   const [daeyalt, setDaeyalt] = useState(() => load("daeyalt", false));
   const [dark, setDark] = useState(() => load("dark", false));
+  // The Scar: runic extracts (reset on prestige)
+  const [scar, setScar] = useState(() => load("scar", false));
+  const [tainted, setTainted] = useState(() => load("tainted", 0));
+  const [extracts, setExtracts] = useState(() => ({ ...emptyExtracts(), ...(load("extracts", {}) || {}) }));
+  const [useExtracts, setUseExtracts] = useState(() => load("useextracts", true));
 
   const [hat, setHat] = useState(() => load("hat", 0));
   const [top, setTop] = useState(() => load("top", 0));
@@ -196,6 +203,7 @@ const theme = createTheme({
       smashing, primordial, pegasian, eternal,
       elementaloffer: elementalOffer, catalyticoffer: catalyticOffer,
       daeyalt, dark, stats,
+      scar, tainted, extracts, useextracts: useExtracts,
     };
     if (mode !== "zmi") {
       values.autoaltar = autoaltar;
@@ -405,7 +413,11 @@ const theme = createTheme({
                        elementalOffer={elementalOffer} setElementalOffer={setElementalOffer} catalyticOffer={catalyticOffer} setCatalyticOffer={setCatalyticOffer}
                        essenceType={essenceType} setEssenceType={setEssenceType} setInventory={setInventory} setExtra={setExtra} staff={staff} setStaff={setStaff}
                        battlestaff={battlestaff} setBattlestaff={setBattlestaff}
+                       scar={scar} setScar={setScar}
                        ouraniaAltar={ouraniaAltar} setOuraniaAltar={setOuraniaAltar} mode={mode}/>
+      {scar && mode !== "zmi" ? <ScarSection tainted={tainted} setTainted={setTainted} extracts={extracts} setExtracts={setExtracts}
+                       useExtracts={useExtracts} setUseExtracts={setUseExtracts}
+                       runes={{ fire, cosmic, law }} setRunes={{ fire: setFire, cosmic: setCosmic, law: setLaw }}/> : ""}
       {autoaltar > 0 ? (!combination ? <ChooseSection runename={runename} setRunename={setRunename} autoaltar={autoaltar} ouraniaAltar={ouraniaAltar}/> : <ChooseSectionCombo runename={runename} setRunename={setRunename} autoaltar={autoaltar} ouraniaAltar={ouraniaAltar}/>) : ""}
       </Grid>
       <XPSection progress={progress} lvl={lvl} xp={xp} prestige={prestige} pBoost={pBoost} totalxp={totalxp} nextxp={nextxp} setNextxp={setNextxp} runecraftCape={runecraftCape}/>
@@ -415,7 +427,7 @@ const theme = createTheme({
                     lawOutfit={lawOutfit} bloodOutfit={bloodOutfit} wrathOutfit={wrathOutfit} infinityOutfit={infinityOutfit}
                     staff={staff}
                     timer={timer} setTimer={setTimer}/>
-      {(!daeyalt && !dark) ? "" : <FormControl className="panel essence-picker">
+      {(!daeyalt && !dark && !(scar && mode !== "zmi")) ? "" : <FormControl className="panel essence-picker">
         <FormLabel sx={{ color: "#ff981f", textAlign: "left", "&.Mui-focused": { color: "#ff981f" } }}>Essence</FormLabel>
         <RadioGroup
           className="essence-options"
@@ -424,15 +436,16 @@ const theme = createTheme({
           <FormControlLabel value="rune_essence" control={<Radio size="small" />} label="Rune"></FormControlLabel>
           {daeyalt ? <FormControlLabel value="daeyalt_essence" control={<Radio size="small" />} label="Daeyalt (1.5x XP)"></FormControlLabel> : ""}
           {dark ? <FormControlLabel value="dark_essence" control={<Radio size="small" />} label="Dark (2x XP)"></FormControlLabel> : ""}
+          {scar && mode !== "zmi" ? <FormControlLabel value="tainted_essence" control={<Radio size="small" />} label="Tainted (for extracts)"></FormControlLabel> : ""}
         </RadioGroup>
       </FormControl>}
-      <ClickSection lvl={lvl} runecraftCape={runecraftCape} recordStats={recordStats} pouchType={pouchType} setPouchType={setPouchType} mute={mute} inventory={inventory} setInventory={setInventory} autoclick={autoclick} smashing={smashing} pouch={pouch} extra={extra} setExtra={setExtra} essenceType={essenceType}
+      <ClickSection setTainted={setTainted} lvl={lvl} runecraftCape={runecraftCape} recordStats={recordStats} pouchType={pouchType} setPouchType={setPouchType} mute={mute} inventory={inventory} setInventory={setInventory} autoclick={autoclick} smashing={smashing} pouch={pouch} extra={extra} setExtra={setExtra} essenceType={essenceType}
                     primordial={primordial} pegasian={pegasian}
                     air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral} cosmic={cosmic} setCosmic={setCosmic}
                     law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
                     bonus={bonus}
                     bloodOutfit={bloodOutfit} lawOutfit={lawOutfit} wrathOutfit={wrathOutfit} infinityOutfit={infinityOutfit}/>
-      <RunecraftSection recordStats={recordStats} pouchType={pouchType} mute={mute} lvl={lvl} setLvl={setLvl} prestige={prestige} pBoost={pBoost} inventory={inventory} setInventory={setInventory} xp={xp} setXp={setXp} totalxp={totalxp} setTotalxp={setTotalxp} 
+      <RunecraftSection extracts={extracts} setExtracts={setExtracts} useExtracts={useExtracts} recordStats={recordStats} pouchType={pouchType} mute={mute} lvl={lvl} setLvl={setLvl} prestige={prestige} pBoost={pBoost} inventory={inventory} setInventory={setInventory} xp={xp} setXp={setXp} totalxp={totalxp} setTotalxp={setTotalxp} 
                         progress={progress} setProgress={setProgress}
                         air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral} cosmic={cosmic} setCosmic={setCosmic}
                         law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
@@ -449,7 +462,7 @@ const theme = createTheme({
                         staff={staff} setStaff={setStaff}
                         battlestaff={battlestaff} setBattlestaff={setBattlestaff}
                         ringofElements={ringofElements} ringCharge={ringCharge} setRingCharge={setRingCharge}/>
-      <InventorySection stats={stats} sessionStats={sessionStats} inventory={inventory} extra={extra} pouch={pouch} lawOutfit={lawOutfit} bloodOutfit={bloodOutfit} wrathOutfit={wrathOutfit} battlestaff={battlestaff} bloodEssence={bloodEssence}
+      <InventorySection tainted={tainted} extracts={extracts} useExtracts={useExtracts} stats={stats} sessionStats={sessionStats} inventory={inventory} extra={extra} pouch={pouch} lawOutfit={lawOutfit} bloodOutfit={bloodOutfit} wrathOutfit={wrathOutfit} battlestaff={battlestaff} bloodEssence={bloodEssence}
                         air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral} cosmic={cosmic} setCosmic={setCosmic}
                         law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
                         mute={mute} staff={staff}

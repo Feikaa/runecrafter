@@ -1,0 +1,123 @@
+// "The Scar" extractor window (uses the .osrs-shop frame from Shop.scss).
+.scar-window.MuiPaper-root {
+    width: min(760px, 94vw);
+}
+
+.scar-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px 0;
+}
+
+.scar-tainted {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+
+    > img {
+        width: 34px;
+        image-rendering: pixelated;
+    }
+
+    b {
+        color: #ffff00;
+        font-weight: normal;
+    }
+}
+
+.scar-hint {
+    font-size: 14px;
+    color: #c8b99a;
+}
+
+.scar-toggle {
+    font-size: 17px;
+    padding: 4px 12px;
+}
+
+.scar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 8px;
+    padding: 10px 12px 12px;
+    overflow-y: auto;
+}
+
+.scar-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    background: #2e2820;
+    border: 1px solid #1f1a14;
+    box-shadow: inset 0 0 0 1px #5a4d3b;
+}
+
+.scar-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    > img {
+        width: 30px;
+        height: 34px;
+        object-fit: contain;
+        image-rendering: pixelated;
+    }
+}
+
+.scar-name {
+    color: #ff981f;
+    font-size: 18px;
+    text-shadow: 1px 1px 0 #000;
+}
+
+.scar-owned {
+    color: #ffff00;
+    font-size: 15px;
+}
+
+.scar-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    font-size: 15px;
+    color: #fff;
+
+    img {
+        width: 20px;
+        height: 20px;
+        object-fit: contain;
+    }
+}
+
+.scar-cost {
+    color: #c8b99a;
+}
+
+.scar-runes {
+    display: inline-flex;
+    gap: 2px;
+}
+
+.scar-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    button {
+        font-size: 14px;
+        padding: 2px 8px;
+    }
+
+    button:disabled {
+        opacity: 0.45;
+        cursor: default;
+        color: #ff981f;
+    }
+}

@@ -32,6 +32,7 @@ import "../styles/RunecraftSection.scss";
 import { formatNumber, ESSENCE_XP } from "../util";
 import { playSound, preloadSound } from "../sound";
 import { logEvent } from "../logger";
+import { EXTRACTS, extractFor } from "../extracts";
 
 preloadSound(craftAudio);
 
@@ -158,6 +159,19 @@ export default function RunecraftSection(props) {
         }
     }
 
+    // Runic extracts: each essence crafted uses one matching extract for a flat
+    // number of bonus runes (no XP, no multipliers). `targets` are the runes that
+    // get the bonus (both halves for a combination rune).
+    function applyExtracts(altar, amt, targets) {
+        if (!props.useExtracts || !props.setExtracts) return;
+        const key = extractFor(altar);
+        if (!key) return;
+        const used = Math.min((props.extracts || {})[key] || 0, amt);
+        if (used <= 0) return;
+        props.setExtracts((e) => ({ ...e, [key]: Math.max(0, (e[key] || 0) - used) }));
+        for (const r of targets) give(r, used * EXTRACTS[key].bonus);
+    }
+
     function essenceBoost() {
         // Average XP bonus over everything being crafted: each inventory slot uses
         // its own essence type, pouch essence uses the pouch's type.
@@ -256,6 +270,7 @@ export default function RunecraftSection(props) {
         }
 
         give(rune, produced);
+        applyExtracts(rune, amt, [rune]);
         etherealBonus(rune, amt);
         addXp(rune, xpbase * amt * boost * (1 + pBoost / 100) * outfitXpMult);
     }
@@ -319,6 +334,7 @@ export default function RunecraftSection(props) {
 
         give(a, amt * runeMult * (1 + 0.1 * runeLvls[a]) * ringMult);
         give(b, amt * runeMult * (1 + 0.1 * runeLvls[b]) * ringMult);
+        applyExtracts(rune, amt, [a, b]);
         etherealBonus(rune, amt);
         addXp(rune, xpbase * amt * boost * (1 + pBoost / 100) * outfitXpMult);
     }

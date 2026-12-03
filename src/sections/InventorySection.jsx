@@ -37,22 +37,22 @@ import WrathRuneChecked from "../icons/wrath_rune_small_checked.png";
 import DemonOffer from "../audio/demon_offer.mp3";
 import SinisterOffer from "../audio/sinister_offer.mp3";
 import craftAudio from "../audio/craft.wav";
+import { playSound, preloadSound } from "../sound";
 import NumericInput from "react-numeric-input";
 import Ring from "../icons/ring_of_the_elements.png";
 import RingCharged from "../icons/ring_of_the_elements_charged.png";
+import { EXTRACTS, EXTRACT_KEYS, TAINTED_ICON } from "../extracts";
+
+// Decoded once and played through Web Audio (see sound.js). Creating a new
+// Audio element on every render piled up hundreds of media players.
+preloadSound(DemonOffer);
+preloadSound(SinisterOffer);
+preloadSound(craftAudio);
 
 export default function InventorySection(props) {
 
     const mute = props.mute;
 
-    const audio = new Audio(DemonOffer);
-    audio.volume = 0.1;
-
-    const audio2 = new Audio(SinisterOffer);
-    audio2.volume = 0.1;
-
-    const audio3 = new Audio(craftAudio);
-    audio3.volume = 0.1;
 
     const inventory = props.inventory;
     const pouch = props.pouch;
@@ -215,6 +215,12 @@ export default function InventorySection(props) {
         bloodEssence > 0 && { key: "bloodessence", icon: Bloodessence, label: "Blood essence charges", count: bloodEssence },
         ringofElements && { key: "ring", icon: ringCharge > 0 ? RingCharged : Ring, label: "Ring of the Elements - click to charge", count: ringCharge, onClick: handleClickOpenR, color: ringCharge > 0 ? "#00ff80" : "#ff4040" },
         elementalOffer && { key: "eoffer", icon: ElementalOffer, label: "Demonic offering - convert elemental runes", onClick: handleClickOpenE },
+        props.tainted > 0 && { key: "tainted", icon: TAINTED_ICON, label: "Tainted essence (make extracts at the Scar)", count: props.tainted },
+        ...EXTRACT_KEYS.map((k) => (props.extracts || {})[k] > 0 && {
+            key: k, icon: EXTRACTS[k].icon, count: props.extracts[k],
+            label: EXTRACTS[k].name + (props.useExtracts ? " (in use: +" + EXTRACTS[k].bonus + " runes per essence)" : " (not in use, turn on at the Scar)"),
+            color: props.useExtracts ? undefined : "#ff4040",
+        }),
         catalyticOffer && { key: "coffer", icon: CatalyticOffer, label: "Sinister offering - convert catalytic runes", onClick: handleClickOpenC },
     ].filter(Boolean);
 
@@ -319,7 +325,7 @@ export default function InventorySection(props) {
                     <Button variant="contained" color="success" disabled={element !== "" && amount !== 0 && offer !== "" ? false : true} onClick={() => {
                         if (Math.floor(Math.max(...[air, earth, water, fire]) / 20) >= amount) {
                             if (!mute) {
-                                audio.play();
+                                playSound(DemonOffer, 0.1);
                             }
                             if (element === "air") {
                                 setAir(air + amount);
@@ -399,9 +405,8 @@ export default function InventorySection(props) {
                     <Button variant="contained" color="error" onClick={handleCloseC}>Exit</Button>
                     <Button variant="contained" color="success" disabled={element !== "" && amount !== 0 && offer !== "" ? false : true} onClick={() => {
                         if (Math.floor(Math.max(...[astral, law, blood, wrath]) / 20) >= amount) {
-                            console.log(amount)
                             if (!mute) {
-                                audio2.play();
+                                playSound(SinisterOffer, 0.1);
                             }
                             if (element === "astral") {
                                 setAstral(astral + amount);
@@ -467,7 +472,7 @@ export default function InventorySection(props) {
                     <Button variant="contained" color="success" disabled={element !== "" && amount !== 0 ? false : true} onClick={() => {
                         if (getMax(element) >= amount) {
                             if (!mute) {
-                                audio3.play();
+                                playSound(craftAudio, 0.1);
                             }
                             if (element === "air") {
                                 setAir(air - amount);
