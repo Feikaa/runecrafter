@@ -75,6 +75,8 @@ export function emptyStats() {
         essence: Object.fromEntries(STAT_ESSENCE.map((e) => [e, 0])),
         runes: Object.fromEntries(STAT_RUNES.map((r) => [r, 0])),
         xp: 0,
+        xpElemental: 0,   // lifetime XP from elemental altars (prestige stones)
+        xpCatalytic: 0,   // lifetime XP from catalytic altars
         crafts: 0,
         battlestaves: 0,
     };
@@ -88,6 +90,8 @@ export function normalizeStats(saved) {
         essence: { ...base.essence, ...(saved.essence || {}) },
         runes: { ...base.runes, ...(saved.runes || {}) },
         xp: saved.xp || 0,
+        xpElemental: saved.xpElemental || 0,
+        xpCatalytic: saved.xpCatalytic || 0,
         crafts: saved.crafts || 0,
         battlestaves: saved.battlestaves || 0,
     };
@@ -101,6 +105,8 @@ export function addStats(stats, delta) {
         essence: { ...stats.essence },
         runes: { ...stats.runes },
         xp: stats.xp + (delta.xp || 0),
+        xpElemental: (stats.xpElemental || 0) + (delta.xpElemental || 0),
+        xpCatalytic: (stats.xpCatalytic || 0) + (delta.xpCatalytic || 0),
         crafts: stats.crafts + (delta.crafts || 0),
         battlestaves: stats.battlestaves + (delta.battlestaves || 0),
     };

@@ -246,3 +246,28 @@ $shop-orange: #ff981f;
     margin: 0 2px 0 4px;
     vertical-align: -3px;
 }
+
+// Prestige confirmation: stone breakdown
+.prestige-table {
+    width: 100%;
+    margin: 10px 0;
+    border-collapse: collapse;
+    font-size: 17px;
+
+    th, td {
+        padding: 3px 8px;
+        text-align: right;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    th:first-child, td:first-child {
+        text-align: left;
+        color: #c8b99a;
+    }
+
+    .prestige-total td {
+        font-weight: bold;
+        color: #ffff00;
+        border-bottom: 0;
+    }
+}

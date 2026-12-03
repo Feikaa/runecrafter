@@ -265,6 +265,18 @@ export default function UpgradesSection(props) {
         setState(open);
     };
 
+    // Raiments of the Eye: every piece you own makes the next one cost more,
+    // whichever piece you buy, and later pieces cost higher-tier runes.
+    const EYE_COSTS = [[2500, "astral"], [5000, "cosmic"], [10000, "law"], [20000, "blood"]];
+    const eyeOwned = [hat, top, bottom, boots].filter((piece) => piece > 0).length;
+    const eyeCost = EYE_COSTS[Math.min(eyeOwned, EYE_COSTS.length - 1)];
+    const eyeSecond = {
+        astral: [astral, setAstral, astralRune, "Astral"],
+        cosmic: [cosmic, setCosmic, cosmicRune, "Cosmic"],
+        law: [law, setLaw, lawRune, "Law"],
+        blood: [blood, setBlood, bloodRune, "Blood"],
+    }[eyeCost[1]];
+
     // Staves: unlimited runes of one type for the rest of the run.
     // Law, blood and wrath staves need the matching ethereal outfit. One staff at a time.
     const STAFF_RUNE_COST = 30000;
@@ -1448,15 +1460,15 @@ export default function UpgradesSection(props) {
 
             <Tooltip disableInteractive title={
             <React.Fragment>
-                {hat === 0 ? <Typography>Grants 10% more runes when runecrafting.</Typography> : <Typography>Grants 1% more experience when runecrafting.</Typography>}
+                {hat === 0 ? <Typography>Grants 10% more runes when runecrafting (60% with the full set). Each piece you own makes the next one cost more.</Typography> : <Typography>Grants 10% more experience when runecrafting (50% with the full set).</Typography>}
               </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: hat === 0 ? "80px" : "109px", width: "250px"}} disabled={
-              hat === 0 ? (air < 500 ? true : astral < 500 ? true : false) :
+              hat === 0 ? (air < eyeCost[0] || eyeSecond[0] < eyeCost[0]) :
               hat === 1 ? (air < 2000 ? true : law < 2000 ? true : blood < 2000 ? true : false) : true} onClick={() => {
                 if (hat === 0) {
-                  setAir(air - 500);
-                  setAstral(astral - 500);
+                  setAir(air - eyeCost[0]);
+                  eyeSecond[1]((v) => v - eyeCost[0]);
                   setHat(1);
                 } else if (hat === 1) {
                   setAir(air - 2000);
@@ -1469,14 +1481,14 @@ export default function UpgradesSection(props) {
               <React.Fragment>
                 Hat of the eye <img src={eyeHat} alt="Eye hat" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-              <Box sx={{border: 1, width: "39px", color: hat ? "black" : air >= 500 ? "#3fd35f" : "#ff5a4d"}}>
+              <Box sx={{border: 1, width: "48px", color: hat ? "black" : air >= eyeCost[0] ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={airRune} alt="Air Rune Amount"></img>
-                500
+                {eyeCost[0]}
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: hat ? "black" : astral >= 500 ? "#3fd35f" : "#ff5a4d"}}>
-                <img src={astralRune} alt="Astral Rune Amount"></img>
-                500
+              <Box sx={{border: 1, width: "48px", color: hat ? "black" : eyeSecond[0] >= eyeCost[0] ? "#3fd35f" : "#ff5a4d"}}>
+                <img src={eyeSecond[2]} alt={eyeSecond[3] + " Rune Amount"}></img>
+                {eyeCost[0]}
               </Box>
               </Grid>
               </React.Fragment>
@@ -1508,15 +1520,15 @@ export default function UpgradesSection(props) {
             
             <Tooltip disableInteractive title={
             <React.Fragment>
-                {top === 0 ? <Typography>Grants 10% more runes when runecrafting.</Typography> : <Typography>Grants 1% more experience when runecrafting.</Typography>}
+                {top === 0 ? <Typography>Grants 10% more runes when runecrafting (60% with the full set). Each piece you own makes the next one cost more.</Typography> : <Typography>Grants 10% more experience when runecrafting (50% with the full set).</Typography>}
               </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: top === 0 ? "80px" : "109px", width: "250px"}} disabled={
-              top === 0 ? (earth < 500 ? true : astral < 500 ? true : false) :
+              top === 0 ? (earth < eyeCost[0] || eyeSecond[0] < eyeCost[0]) :
               top === 1 ? (earth < 2000 ? true : law < 2000 ? true : blood < 2000 ? true : false) : true} onClick={() => {
               if (top === 0) {
-                setEarth(earth - 500);
-                setAstral(astral - 500);
+                setEarth(earth - eyeCost[0]);
+                eyeSecond[1]((v) => v - eyeCost[0]);
                 setTop(1);
               } else if (top === 1) {
                 setEarth(earth - 2000);
@@ -1529,14 +1541,14 @@ export default function UpgradesSection(props) {
               <React.Fragment>
                 Robe top of the eye <img src={eyeTop} alt="Eye top" height="32px" width="32px"></img>
                 <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                <Box sx={{border: 1, width: "39px", color: top ? "black" : earth >= 500 ? "#3fd35f" : "#ff5a4d"}}>
+                <Box sx={{border: 1, width: "48px", color: top ? "black" : earth >= eyeCost[0] ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={earthRune} alt="Earth Rune Amount"></img>
-                  500
+                  {eyeCost[0]}
                 </Box>
 
-                <Box sx={{border: 1, width: "39px", color: top ? "black" : astral >= 500 ? "#3fd35f" : "#ff5a4d"}}>
-                  <img src={astralRune} alt="Astral Rune Amount"></img>
-                  500
+                <Box sx={{border: 1, width: "48px", color: top ? "black" : eyeSecond[0] >= eyeCost[0] ? "#3fd35f" : "#ff5a4d"}}>
+                  <img src={eyeSecond[2]} alt={eyeSecond[3] + " Rune Amount"}></img>
+                  {eyeCost[0]}
                 </Box>
                 </Grid>
               </React.Fragment>
@@ -1568,15 +1580,15 @@ export default function UpgradesSection(props) {
 
             <Tooltip disableInteractive title={
             <React.Fragment>
-                {bottom === 0 ? <Typography>Grants 10% more runes when runecrafting.</Typography> : <Typography>Grants 1% more experience when runecrafting.</Typography>}
+                {bottom === 0 ? <Typography>Grants 10% more runes when runecrafting (60% with the full set). Each piece you own makes the next one cost more.</Typography> : <Typography>Grants 10% more experience when runecrafting (50% with the full set).</Typography>}
               </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: bottom === 0 ? "80px" : "109px", width: "250px"}} disabled={
-              bottom === 0 ? (water < 500 ? true : astral < 500 ? true : false) :
+              bottom === 0 ? (water < eyeCost[0] || eyeSecond[0] < eyeCost[0]) :
               bottom === 1 ? (water < 2000 ? true : law < 2000 ? true : blood < 2000 ? true : false) : true} onClick={() => {
               if (bottom === 0) {
-                setWater(water - 500);
-                setAstral(astral - 500);
+                setWater(water - eyeCost[0]);
+                eyeSecond[1]((v) => v - eyeCost[0]);
                 setBottom(1);
               } else if (bottom === 1) {
                 setWater(water - 2000);
@@ -1589,14 +1601,14 @@ export default function UpgradesSection(props) {
               <React.Fragment>
                 Robe bottom of the eye <img src={eyeBottom} alt="Eye bottom" height="32px" width="32px"></img>
                 <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                <Box sx={{border: 1, width: "39px", color: bottom ? "black" : water >= 500 ? "#3fd35f" : "#ff5a4d"}}>
+                <Box sx={{border: 1, width: "48px", color: bottom ? "black" : water >= eyeCost[0] ? "#3fd35f" : "#ff5a4d"}}>
                   <img src={waterRune} alt="Water Rune Amount"></img>
-                  500
+                  {eyeCost[0]}
                 </Box>
 
-                <Box sx={{border: 1, width: "39px", color: bottom ? "black" : astral >= 500 ? "#3fd35f" : "#ff5a4d"}}>
-                  <img src={astralRune} alt="Astral Rune Amount"></img>
-                  500
+                <Box sx={{border: 1, width: "48px", color: bottom ? "black" : eyeSecond[0] >= eyeCost[0] ? "#3fd35f" : "#ff5a4d"}}>
+                  <img src={eyeSecond[2]} alt={eyeSecond[3] + " Rune Amount"}></img>
+                  {eyeCost[0]}
                 </Box>
                 </Grid>
               </React.Fragment>
@@ -1628,15 +1640,15 @@ export default function UpgradesSection(props) {
 
             <Tooltip disableInteractive title={
             <React.Fragment>
-                {boots === 0 ? <Typography>Grants 10% more runes when runecrafting.</Typography> : <Typography>Grants 1% more experience when runecrafting.</Typography>}
+                {boots === 0 ? <Typography>Grants 10% more runes when runecrafting (60% with the full set). Each piece you own makes the next one cost more.</Typography> : <Typography>Grants 10% more experience when runecrafting (50% with the full set).</Typography>}
               </React.Fragment>} arrow placement="top">
               <span style={{width: "250px", display: "block"}}>
             <Button key={"auto altar"} sx={{border: 1, color: "green", height: boots === 0 ? "80px" : "109px", width: "250px"}} disabled={
-              boots === 0 ? (fire < 500 ? true : astral < 500 ? true : false) :
+              boots === 0 ? (fire < eyeCost[0] || eyeSecond[0] < eyeCost[0]) :
               boots === 1 ? (fire < 2000 ? true : law < 2000 ? true : blood < 2000 ? true : false) : true} onClick={() => {
               if (boots === 0) {
-                setFire(fire - 500);
-                setAstral(astral - 500);
+                setFire(fire - eyeCost[0]);
+                eyeSecond[1]((v) => v - eyeCost[0]);
                 setBoots(1);
               } else if (boots === 1) {
                 setFire(fire - 2000);
@@ -1649,14 +1661,14 @@ export default function UpgradesSection(props) {
             <React.Fragment>
               Boots of the eye <img src={eyeBoots} alt="Eye boots" height="32px" width="32px"></img>
               <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-              <Box sx={{border: 1, width: "39px", color: boots ? "black" : fire >= 500 ? "#3fd35f" : "#ff5a4d"}}>
+              <Box sx={{border: 1, width: "48px", color: boots ? "black" : fire >= eyeCost[0] ? "#3fd35f" : "#ff5a4d"}}>
                 <img src={fireRune} alt="Fire Rune Amount"></img>
-                500
+                {eyeCost[0]}
               </Box>
 
-              <Box sx={{border: 1, width: "39px", color: boots ? "black" : astral >= 500 ? "#3fd35f" : "#ff5a4d"}}>
-                <img src={astralRune} alt="Astral Rune Amount"></img>
-                500
+              <Box sx={{border: 1, width: "48px", color: boots ? "black" : eyeSecond[0] >= eyeCost[0] ? "#3fd35f" : "#ff5a4d"}}>
+                <img src={eyeSecond[2]} alt={eyeSecond[3] + " Rune Amount"}></img>
+                {eyeCost[0]}
               </Box>
               </Grid>
             </React.Fragment>

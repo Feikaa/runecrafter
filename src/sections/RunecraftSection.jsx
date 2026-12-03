@@ -204,13 +204,18 @@ export default function RunecraftSection(props) {
         if (wrathOutfit === 5 && rune !== "wrath") give("wrath", share);
     }
 
-    function addXp(altar, amount) {
+    // catalyticShare: how much of the XP counts as catalytic for prestige stones
+    // (elemental and combination altars 0, catalytic altars 1, Ourania in between).
+    function addXp(altar, amount, catalyticShare) {
         const gained = Math.floor(amount);
         if (gained <= 0) return;
         setTotalxp((t) => t + gained);
         const runes = Object.entries(crafted);
         setFloatXp((f) => ({ altar, xp: gained, runes, id: f.id + 1 }));
-        if (recordStats) recordStats({ runes: { ...crafted }, xp: gained, crafts: 1 });
+        const share = catalyticShare !== undefined ? catalyticShare
+            : (ELEMENTS.includes(altar) || COMBOS[altar]) ? 0 : 1;
+        const xpCatalytic = Math.round(gained * share);
+        if (recordStats) recordStats({ runes: { ...crafted }, xp: gained, xpElemental: gained - xpCatalytic, xpCatalytic, crafts: 1 });
     }
 
     function craftRune(rune, amt) {
@@ -275,13 +280,16 @@ export default function RunecraftSection(props) {
         }
 
         let xpTotal = 0;
+        let xpElemental = 0;
         for (const r of OURANIA_ORDER) {
             const mult = r === "blood" ? bloodMult : 1;
-            give(r, rolled[r] * runeMult * (1 + 0.1 * runeLvls[r]) * mult);
-            xpTotal += (r === "blood" ? bloodXp : RUNES[r].xp) * rolled[r];
+            give(r, rolled[r] * runeMult * (1 + 0.1 * (runeLvls[r] || 0)) * mult);
+            const runeXp = (r === "blood" ? bloodXp : RUNES[r].xp) * rolled[r];
+            xpTotal += runeXp;
+            if (ELEMENTS.includes(r)) xpElemental += runeXp;
         }
         etherealBonus("ourania", amt);
-        addXp("ourania", xpTotal * boost * 1.7 * (1 + pBoost / 100) * outfitXpMult);
+        addXp("ourania", xpTotal * boost * 1.7 * (1 + pBoost / 100) * outfitXpMult, xpTotal > 0 ? 1 - xpElemental / xpTotal : 0);
     }
 
     function craftCombination(rune, amt) {

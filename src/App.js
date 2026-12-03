@@ -26,6 +26,7 @@ import zmiIcon from "./icons/zmi.ico";
 import ironmanIcon from "./icons/ironman.ico";
 import LogSection from "./sections/LogSection";
 import { initLog } from "./logger";
+import { PRESTIGE_LEVEL } from "./prestige";
 import { loadValue, isSaveSkipped, reloadWithoutSaving, emptyStats, normalizeStats, addStats } from "./util";
 
 // Autosave every 30 seconds (it also saves whenever the tab is hidden or closed).
@@ -369,7 +370,7 @@ const theme = createTheme({
         </Dialog>
       <TitleSection mode={mode}/>
       <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-      {(mode !== "ironman" && (air + earth + water + fire >= 10000 || astral + cosmic + law + blood + wrath >= 10000 || prestige >= 1)) ? <PrestigeSection prestige={prestige} pBoost={pBoost} lvl={lvl} elemental={elemental} catalytic={catalytic} setElemental={setElemental} setCatalytic={setCatalytic}
+      {(mode !== "ironman" && (lvl >= PRESTIGE_LEVEL || prestige >= 1)) ? <PrestigeSection stats={stats} totalxp={totalxp} prestige={prestige} pBoost={pBoost} lvl={lvl} elemental={elemental} catalytic={catalytic} setElemental={setElemental} setCatalytic={setCatalytic}
                                                      air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral} cosmic={cosmic} setCosmic={setCosmic}
                                                      law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
                                                      mode={mode} saveGame={() => saveRef.current()}

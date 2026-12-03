@@ -20,6 +20,21 @@ import { reloadWithoutSaving } from "../util";
 import CloseIcon from "@mui/icons-material/Close";
 import "../styles/Shop.scss";
 import { logEvent, startRun, shopClickLogger } from "../logger";
+import { prestigeReward, loadPrestigeXp, savePrestigeXp, PRESTIGE_LEVEL, MILESTONES } from "../prestige";
+import { formatNumber } from "../util";
+
+// Rift Shop prices as [elemental, catalytic] stones. The big multipliers (Eternal,
+// Trimmed Cape, Binding Necklace) are late purchases; quality-of-life items come first.
+const PRICES = {
+    cape: [2, 2],
+    trimmedCape: [20, 20],
+    binding: [12, 6],          // combination runes earn elemental XP, so mostly elemental
+    ring: [5, 2],
+    smashing: [[3, 4], [6, 8], [10, 12]],
+    primordial: [4, 6],
+    pegasian: [4, 3],
+    eternal: [15, 15],
+};
 
 export default function PrestigeSection(props) {
 
@@ -123,10 +138,12 @@ export default function PrestigeSection(props) {
         
     }
 
-    function remove(currentMode, elem, cata) {
+    function remove(currentMode, elem, cata, lifetimeXp) {
         // Save everything first (e.g. prestige upgrades bought since the last save),
         // then overwrite / clear the values that prestige resets.
         if (props.saveGame) props.saveGame();
+        // Remember lifetime XP so the next prestige only pays for XP gained after this one.
+        savePrestigeXp(currentMode, lifetimeXp);
         logEvent("prestige", `Prestiged to ${prestige + 1}: got ${elem} elemental and ${cata} catalytic stone${elem + cata === 1 ? "" : "s"}.`);
         startRun(`New run started (prestige ${prestige + 1}).`);
         localStorage.setItem("prestige" + currentMode, prestige + 1);
@@ -203,6 +220,9 @@ export default function PrestigeSection(props) {
       }
 
     const [state, setState] = useState(false);
+
+    // What prestiging right now would give (see src/prestige.js).
+    const reward = prestigeReward(props.stats || {}, loadPrestigeXp(mode === "normal" ? "" : mode), props.totalxp || 0);
     
     const toggleDrawer = (open) => (event) => {
         if (
@@ -241,17 +261,17 @@ export default function PrestigeSection(props) {
             <List className="shop-grid">
                 <Tooltip disableInteractive title={
                     <React.Fragment>
-                        {(staff === "air" || staff === "earth" || staff === "water" || staff === "fire") ?
-                        ((air + earth + water + fire - 9999 >= 10000 || astral + cosmic + law + blood + wrath >= 10000) ? <Typography>Reset back to Lvl 1, converting all your runes into <font color="aqua">elemental</font> and <font color="yellow">catalytic</font> stones.</Typography>
-                        : <Typography>You need at least 10k <font color="aqua">elemental</font> or <font color="yellow">catalytic</font> runes.</Typography>)
-                        : (staff === "astral" || staff === "law" || staff === "blood" || staff === "wrath") ?
-                        ((air + earth + water + fire >= 10000 || astral + cosmic + law + blood + wrath - 9999 >= 10000) ? <Typography>Reset back to Lvl 1, converting all your runes into <font color="aqua">elemental</font> and <font color="yellow">catalytic</font> stones.</Typography>
-                        : <Typography>You need at least 10k <font color="aqua">elemental</font> or <font color="yellow">catalytic</font> runes.</Typography>)
-                        : (air + earth + water + fire >= 10000 || astral + cosmic + law + blood + wrath >= 10000) ? <Typography>Reset back to Lvl 1, converting all your runes into <font color="aqua">elemental</font> and <font color="yellow">catalytic</font> stones.</Typography> :
-                        <Typography>You need at least 10k <font color="aqua">elemental</font> or <font color="yellow">catalytic</font> runes.</Typography>}
+                        {reward.canPrestige ?
+                            <Typography>Reset back to Lvl 1 and get guardian stones for the XP you gained: <font color="aqua">+{reward.elemental} elemental</font> and <font color="yellow">+{reward.catalytic} catalytic</font> right now.</Typography>
+                            : <Typography>Reach Runecraft level {PRESTIGE_LEVEL} to prestige.</Typography>}
+                        <Typography variant="body2" sx={{ color: "#c8b99a" }}>
+                            Next <font color="aqua">elemental</font> stone at {formatNumber(reward.next.elemental)} lifetime elemental XP (you have {formatNumber(reward.lifetime.elemental)}).
+                            <br></br>
+                            Next <font color="yellow">catalytic</font> stone at {formatNumber(reward.next.catalytic)} lifetime catalytic XP (you have {formatNumber(reward.lifetime.catalytic)}).
+                        </Typography>
                         </React.Fragment>} arrow placement="top">
                         <span className="shop-feature" style={{width: "250px", display: "block"}}>
-                    <Button sx={{border: 2, color: "gold", height: "80px", width: "250px", backgroundColor: "#151111"}} data-nolog disabled={(staff === "air" || staff === "earth" || staff === "water" || staff === "fire") ? (air + earth + water + fire - 9999 >= 10000 || astral + cosmic + law + blood + wrath >= 10000) ? false : true : (air + earth + water + fire >= 10000 || astral + cosmic + law + blood + wrath >= 10000) ? false : true} onClick={handleClickOpen}>
+                    <Button sx={{border: 2, color: "gold", height: "80px", width: "250px", backgroundColor: "#151111"}} data-nolog disabled={!reward.canPrestige} onClick={handleClickOpen}>
                         <b>Prestige</b>&nbsp; <img src={Prestige} alt="Prestige" height="62px" width="32px"></img>
                     </Button>
                     <Dialog
@@ -261,24 +281,24 @@ export default function PrestigeSection(props) {
                             {"Advance to Prestige " + (prestige + 1) + "?"}
                         </DialogTitle>
                         <DialogContent>
-                            <DialogContentText color="white">
-                                You will reset all your progress. For every 10k <font color="aqua">elemental</font>/<font color="yellow">catalytic</font> runes, you will get 1 <font color="aqua">elemental</font>/<font color="yellow">catalytic</font> guardian stone.
-                                <br></br>
-                                <br></br>
-                                <b>You will receive <font color="aqua">{Math.floor((air + earth + water + fire) / 10000)} elemental stone(s)</font>,
-                                and <font color="yellow">{Math.floor((astral + cosmic + law + blood + wrath) / 10000)} catalytic stone(s)</font>.</b>
+                            <DialogContentText color="white" component="div">
+                                You will reset all your progress. Guardian stones come from the XP you gain: XP at <font color="aqua">elemental</font> altars (and combination runes) earns elemental stones, XP at <font color="yellow">catalytic</font> altars earns catalytic stones. Each stone needs a little more lifetime XP than the last.
+                                <table className="prestige-table">
+                                    <tbody>
+                                        <tr><th></th><th><font color="aqua">Elemental</font></th><th><font color="yellow">Catalytic</font></th></tr>
+                                        <tr><td>XP this run</td><td>{formatNumber(reward.runXp.elemental)}</td><td>{formatNumber(reward.runXp.catalytic)}</td></tr>
+                                        <tr><td>Stones from XP</td><td>+{reward.fromXp.elemental}</td><td>+{reward.fromXp.catalytic}</td></tr>
+                                        <tr><td>Level {reward.level} milestones{reward.milestones.length ? " (" + reward.milestones.map(([l]) => l).join(", ") + ")" : ""}</td><td>+{reward.bonus}</td><td>+{reward.bonus}</td></tr>
+                                        <tr className="prestige-total"><td>Total</td><td>+{reward.elemental}</td><td>+{reward.catalytic}</td></tr>
+                                    </tbody>
+                                </table>
+                                Milestone bonuses (stones of each kind): {MILESTONES.map(([l, n]) => "level " + l + " +" + n).join(", ")}. You also get +{reward.elemental + reward.catalytic}% XP & runes permanently.
                             </DialogContentText>
                         </DialogContent>
                         <DialogActions>
                             <Button onClick={handleClose} sx={{color: "red"}}>No</Button>
                             <Button onClick={() => {
-                                var newElem = Math.floor((air + earth + water + fire) / 10000);
-                                var newCata = Math.floor((astral + cosmic + law + blood + wrath) / 10000);
-                                if (mode === "normal") {
-                                    remove("", newElem, newCata);
-                                } else {
-                                    remove(mode, newElem, newCata);
-                                }
+                                remove(mode === "normal" ? "" : mode, reward.elemental, reward.catalytic, { ...reward.lifetime });
                             }} autoFocus sx={{color: "#3fd35f"}}>Yes</Button>
                         </DialogActions>
                     </Dialog>
@@ -297,15 +317,15 @@ export default function PrestigeSection(props) {
                         </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto click prestige"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={runecraftCape > 1 ? true :
-                    runecraftCape === 0 ? (elemental < 2 ? true : catalytic < 2 ? true : false) :
-                    (elemental < 10 ? true : catalytic < 10 ? true : false)} onClick={() => {
+                    runecraftCape === 0 ? (elemental < PRICES.cape[0] || catalytic < PRICES.cape[1]) :
+                    (elemental < PRICES.trimmedCape[0] || catalytic < PRICES.trimmedCape[1])} onClick={() => {
                         if (runecraftCape === 0) {
-                            setElemental(elemental - 2);
-                            setCatalytic(catalytic - 2);
+                            setElemental(elemental - PRICES.cape[0]);
+                            setCatalytic(catalytic - PRICES.cape[1]);
                             setRunecraftCape(1);
                         } else {
-                            setElemental(elemental - 10);
-                            setCatalytic(catalytic - 10);
+                            setElemental(elemental - PRICES.trimmedCape[0]);
+                            setCatalytic(catalytic - PRICES.trimmedCape[1]);
                             setRunecraftCape(2);
                         }
                     }}>
@@ -313,26 +333,26 @@ export default function PrestigeSection(props) {
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
                         {runecraftCape === 0 ?
                         <React.Fragment>
-                            <Box sx={{border: 1, width: "39px", color: runecraftCape === 2 ? "black" : elemental >= 2 ? "#3fd35f" : "#ff5a4d"}} width="55px">
+                            <Box sx={{border: 1, width: "39px", color: runecraftCape === 2 ? "black" : elemental >= PRICES.cape[0] ? "#3fd35f" : "#ff5a4d"}} width="55px">
                             <img src={elementalStone} alt="Elemental stone Amount"></img>
-                            <br></br>2
+                            <br></br>{PRICES.cape[0]}
                             </Box>
 
-                            <Box sx={{border: 1, width: "39px", color: runecraftCape === 2 ? "black" : catalytic >= 2 ? "#3fd35f" : "#ff5a4d"}}>
+                            <Box sx={{border: 1, width: "39px", color: runecraftCape === 2 ? "black" : catalytic >= PRICES.cape[1] ? "#3fd35f" : "#ff5a4d"}}>
                             <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
-                            <br></br>2
+                            <br></br>{PRICES.cape[1]}
                             </Box>
                         </React.Fragment>
                         :
                         <React.Fragment>
-                        <Box sx={{border: 1, width: "39px", color: runecraftCape === 2 ? "black" : elemental >= 10 ? "#3fd35f" : "#ff5a4d"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: runecraftCape === 2 ? "black" : elemental >= PRICES.trimmedCape[0] ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
-                        <br></br>10
+                        <br></br>{PRICES.trimmedCape[0]}
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: runecraftCape === 2 ? "black" : catalytic >= 10 ? "#3fd35f" : "#ff5a4d"}}>
+                        <Box sx={{border: 1, width: "39px", color: runecraftCape === 2 ? "black" : catalytic >= PRICES.trimmedCape[1] ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
-                        <br></br>10
+                        <br></br>{PRICES.trimmedCape[1]}
                         </Box>
                     </React.Fragment>}
                         </Grid>
@@ -347,21 +367,21 @@ export default function PrestigeSection(props) {
                         <Typography>Allows you to runecraft two elemental runes from one essence, granting their combined XP.</Typography>
                         </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
-                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={combination ? true : elemental < 1 ? true : catalytic < 1 ? true : false} onClick={() => {
-                        setElemental(elemental - 1);
-                        setCatalytic(catalytic - 1);
+                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={combination ? true : elemental < PRICES.binding[0] ? true : catalytic < PRICES.binding[1] ? true : false} onClick={() => {
+                        setElemental(elemental - PRICES.binding[0]);
+                        setCatalytic(catalytic - PRICES.binding[1]);
                         setCombination(true);
                     }}>
                         Binding Necklace&nbsp; <img src={bindingNecklace} alt="Binding Necklace" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: combination ? "black" : elemental >= 1 ? "#3fd35f" : "#ff5a4d"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: combination ? "black" : elemental >= PRICES.binding[0] ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
-                        <br></br>1
+                        <br></br>{PRICES.binding[0]}
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: combination ? "black" : catalytic >= 1 ? "#3fd35f" : "#ff5a4d"}}>
+                        <Box sx={{border: 1, width: "39px", color: combination ? "black" : catalytic >= PRICES.binding[1] ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
-                        <br></br>1
+                        <br></br>{PRICES.binding[1]}
                         </Box>
                         </Grid>
                     </Button>
@@ -375,15 +395,21 @@ export default function PrestigeSection(props) {
                         <Typography>Doubles experience and runes gained from crafting elemental runes. Requires elemental runes and law runes to charge.</Typography>
                         </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
-                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={ringofElements ? true : elemental < 2 ? true : false} onClick={() => {
-                        setElemental(elemental - 2);
+                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={ringofElements || elemental < PRICES.ring[0] || catalytic < PRICES.ring[1]} onClick={() => {
+                        setElemental(elemental - PRICES.ring[0]);
+                        setCatalytic(catalytic - PRICES.ring[1]);
                         setRingofElements(true);
                     }}>
                         Ring of the Elements&nbsp; <img src={Ring} alt="Ring of the elements" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: ringofElements ? "black" : elemental >= 2 ? "#3fd35f" : "#ff5a4d"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: ringofElements ? "black" : elemental >= PRICES.ring[0] ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
-                        <br></br>2
+                        <br></br>{PRICES.ring[0]}
+                        </Box>
+
+                        <Box sx={{border: 1, width: "39px", color: ringofElements ? "black" : catalytic >= PRICES.ring[1] ? "#3fd35f" : "#ff5a4d"}}>
+                        <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
+                        <br></br>{PRICES.ring[1]}
                         </Box>
                         </Grid>
                     </Button>
@@ -398,33 +424,24 @@ export default function PrestigeSection(props) {
                         </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto click prestige"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={autoclick < 8 ? true : smashing === 3 ? true :
-                    smashing === 0 ? (elemental < 1 ? true : catalytic < 2 ? true : false) :
-                    smashing === 1 ? (elemental < 2 ? true : catalytic < 3 ? true : false) :
-                    (elemental < 3 ? true : catalytic < 4 ? true : false)} onClick={() => {
-                        if (smashing === 0) {
-                            setElemental(elemental - 1);
-                            setCatalytic(catalytic - 2);
-                        } else if (smashing === 1) {
-                            setElemental(elemental - 2);
-                            setCatalytic(catalytic - 3);
-                        } else if (smashing === 3) {
-                            setElemental(elemental - 3);
-                            setCatalytic(catalytic - 4);
-                        }
+                    elemental < PRICES.smashing[smashing][0] || catalytic < PRICES.smashing[smashing][1]} onClick={() => {
+                        const [e, c] = PRICES.smashing[smashing];
+                        setElemental(elemental - e);
+                        setCatalytic(catalytic - c);
                         setSmashing(smashing + 1);
                     }}>
                         Smashing{smashing < 3 ? "!".repeat(smashing + 1) : " MAX"}&nbsp; <img src={smashing === 0 ? Smashing1 : smashing === 1 ? Smashing2 : Smashing3} alt="Smashing" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
                         {smashing < 3 ?
                         <React.Fragment>
-                            <Box sx={{border: 1, width: "39px", color: smashing === 3 ? "black" : elemental >= 1 ? "#3fd35f" : "#ff5a4d"}} width="55px">
+                            <Box sx={{border: 1, width: "39px", color: elemental >= PRICES.smashing[smashing][0] ? "#3fd35f" : "#ff5a4d"}} width="55px">
                             <img src={elementalStone} alt="Elemental stone Amount"></img>
-                            <br></br>{1 + smashing}
+                            <br></br>{PRICES.smashing[smashing][0]}
                             </Box>
 
-                            <Box sx={{border: 1, width: "39px", color: smashing === 3 ? "black" : catalytic >= 2 ? "#3fd35f" : "#ff5a4d"}}>
+                            <Box sx={{border: 1, width: "39px", color: catalytic >= PRICES.smashing[smashing][1] ? "#3fd35f" : "#ff5a4d"}}>
                             <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
-                            <br></br>{2 + smashing}
+                            <br></br>{PRICES.smashing[smashing][1]}
                             </Box>
                         </React.Fragment>
                         : ""}
@@ -437,24 +454,24 @@ export default function PrestigeSection(props) {
 
                 <Tooltip disableInteractive title={
                     <React.Fragment>
-                        <Typography>Grants 2 essence per click.</Typography>
+                        <Typography>50% chance to mine an extra essence with each click (also works with the autominer).</Typography>
                         </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
-                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={primordial ? true : elemental < 1 ? true : catalytic < 2 ? true : false} onClick={() => {
-                        setElemental(elemental - 1);
-                        setCatalytic(catalytic - 2);
+                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={primordial || elemental < PRICES.primordial[0] || catalytic < PRICES.primordial[1]} onClick={() => {
+                        setElemental(elemental - PRICES.primordial[0]);
+                        setCatalytic(catalytic - PRICES.primordial[1]);
                         setPrimordial(true);
                     }}>
                         Primordial Crystal <img src={primordialCrystal} alt="Primordial Crystal" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: primordial ? "black" : elemental >= 1 ? "#3fd35f" : "#ff5a4d"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: primordial ? "black" : elemental >= PRICES.primordial[0] ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
-                        <br></br>1
+                        <br></br>{PRICES.primordial[0]}
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: primordial ? "black" : catalytic >= 2 ? "#3fd35f" : "#ff5a4d"}}>
+                        <Box sx={{border: 1, width: "39px", color: primordial ? "black" : catalytic >= PRICES.primordial[1] ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
-                        <br></br>2
+                        <br></br>{PRICES.primordial[1]}
                         </Box>
                         </Grid>
                     </Button>
@@ -469,21 +486,21 @@ export default function PrestigeSection(props) {
                         <Typography variant="body2" sx={{color: "#c8b99a"}}>With the Trimmed Runecrafting Cape, it can grant any rune.</Typography>
                         </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
-                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={pegasian ? true : elemental < 2 ? true : catalytic < 1 ? true : false} onClick={() => {
-                        setElemental(elemental - 2);
-                        setCatalytic(catalytic - 1);
+                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={pegasian || elemental < PRICES.pegasian[0] || catalytic < PRICES.pegasian[1]} onClick={() => {
+                        setElemental(elemental - PRICES.pegasian[0]);
+                        setCatalytic(catalytic - PRICES.pegasian[1]);
                         setPegasian(true);
                     }}>
                         Pegasian Crystal <img src={pegasianCrystal} alt="Pegasian Crystal" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: pegasian ? "black" : elemental >= 2 ? "#3fd35f" : "#ff5a4d"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: pegasian ? "black" : elemental >= PRICES.pegasian[0] ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
-                        <br></br>2
+                        <br></br>{PRICES.pegasian[0]}
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: pegasian ? "black" : catalytic >= 1 ? "#3fd35f" : "#ff5a4d"}}>
+                        <Box sx={{border: 1, width: "39px", color: pegasian ? "black" : catalytic >= PRICES.pegasian[1] ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
-                        <br></br>1
+                        <br></br>{PRICES.pegasian[1]}
                         </Box>
                         </Grid>
                     </Button>
@@ -497,21 +514,21 @@ export default function PrestigeSection(props) {
                         <Typography>Grants double XP when runecrafting.</Typography>
                         </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
-                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={eternal ? true : elemental < 2 ? true : catalytic < 2 ? true : false} onClick={() => {
-                        setElemental(elemental - 2);
-                        setCatalytic(catalytic - 2);
+                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={eternal || elemental < PRICES.eternal[0] || catalytic < PRICES.eternal[1]} onClick={() => {
+                        setElemental(elemental - PRICES.eternal[0]);
+                        setCatalytic(catalytic - PRICES.eternal[1]);
                         setEternal(true);
                     }}>
                         Eternal Crystal <img src={eternalCrystal} alt="Eternal Crystal" height="32px" width="32px"></img>
                         <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: eternal ? "black" : elemental >= 2 ? "#3fd35f" : "#ff5a4d"}} width="55px">
+                        <Box sx={{border: 1, width: "39px", color: eternal ? "black" : elemental >= PRICES.eternal[0] ? "#3fd35f" : "#ff5a4d"}} width="55px">
                         <img src={elementalStone} alt="Elemental stone Amount"></img>
-                        <br></br>2
+                        <br></br>{PRICES.eternal[0]}
                         </Box>
 
-                        <Box sx={{border: 1, width: "39px", color: eternal ? "black" : catalytic >= 2 ? "#3fd35f" : "#ff5a4d"}}>
+                        <Box sx={{border: 1, width: "39px", color: eternal ? "black" : catalytic >= PRICES.eternal[1] ? "#3fd35f" : "#ff5a4d"}}>
                         <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
-                        <br></br>2
+                        <br></br>{PRICES.eternal[1]}
                         </Box>
 
                         </Grid>

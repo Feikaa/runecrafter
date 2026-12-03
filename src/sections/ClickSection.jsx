@@ -63,8 +63,8 @@ export default function ClickSection(props) {
         if (pegasian && (inventory.length < 28 || extra < capacity)) {
             craftRandomRune();
         }
-        // Primordial crystal: mines 2 essence at a time.
-        const perClick = primordial ? 2 : 1;
+        // Primordial crystal: 50% chance to mine an extra essence.
+        const perClick = primordial && Math.random() < 0.5 ? 2 : 1;
         if (inventory.length < 28) {
             playClick();
             setShake(true);
