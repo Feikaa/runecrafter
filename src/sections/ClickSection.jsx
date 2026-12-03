@@ -9,11 +9,13 @@ import clickAudio from "../audio/click.mp3";
 import useInterval from "react-useinterval";
 import { playSound, preloadSound } from "../sound";
 import { lowerEssence } from "../util";
+import { recordClick } from "../logger";
 
 preloadSound(clickAudio);
 
 const EXTRA_LIST = [3, 9, 18, 30, 40];
-const RUNES = ["air", "earth", "water", "fire", "astral", "law", "blood", "wrath"];
+// Rune -> Runecraft level needed (same as the altars in RunecraftSection).
+const RUNE_LEVELS = { air: 1, earth: 9, water: 14, fire: 27, cosmic: 33, astral: 40, law: 54, blood: 77, wrath: 95 };
 const ESSENCE_IMAGES = {
     rune_essence: runeEssence,
     daeyalt_essence: daeyaltEssence,
@@ -25,11 +27,12 @@ export default function ClickSection(props) {
     const {
         mute, inventory, setInventory, autoclick, smashing, pouch, extra, setExtra,
         primordial, pegasian, bonus, bloodOutfit, lawOutfit, wrathOutfit, infinityOutfit, essenceType, setPouchType, recordStats,
+        lvl, runecraftCape,
     } = props;
 
     const setters = {
         air: props.setAir, earth: props.setEarth, water: props.setWater, fire: props.setFire,
-        astral: props.setAstral, law: props.setLaw, blood: props.setBlood, wrath: props.setWrath,
+        astral: props.setAstral, cosmic: props.setCosmic, law: props.setLaw, blood: props.setBlood, wrath: props.setWrath,
     };
 
     const [shake, setShake] = useState(false);
@@ -40,8 +43,12 @@ export default function ClickSection(props) {
     const etherealSets = [lawOutfit, bloodOutfit, wrathOutfit].filter(a => a === 5).length;
     const capacity = (pouch ? EXTRA_LIST[pouch - 1] : 0) + etherealSets * 2 + (infinityOutfit === 5 ? 6 : 0);
 
+    // Pegasian crystal only picks from runes you can currently craft.
+    // The trimmed cape ignores level requirements, so it opens up every rune.
     function craftRandomRune() {
-        const rune = RUNES[Math.floor(Math.random() * RUNES.length)];
+        const level = (lvl || 1) + (runecraftCape === 1 ? 1 : 0);
+        const runes = Object.keys(RUNE_LEVELS).filter((r) => runecraftCape === 2 || level >= RUNE_LEVELS[r]);
+        const rune = runes[Math.floor(Math.random() * runes.length)];
         const amount = Math.floor(bonus);
         if (amount > 0) setters[rune]((v) => v + amount);
     }
@@ -118,6 +125,7 @@ export default function ClickSection(props) {
                 alt="Click to mine essence"
                 className={"essence" + (shake ? " shake" : "") + (full ? " full" : "")}
                 onClick={(e) => {
+                    recordClick();
                     const mined = doClick();
                     if (mined > 0) {
                         const rect = e.currentTarget.parentElement.getBoundingClientRect();

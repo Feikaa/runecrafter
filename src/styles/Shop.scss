@@ -166,7 +166,7 @@ $shop-orange: #ff981f;
     }
 }
 
-// Stone-style buttons for the main menu (Prestige Store / Modes / Upgrades)
+// Stone-style buttons for the main menu (Rift Shop / Modes / Upgrades)
 .osrs-button.MuiButton-root {
     background: linear-gradient(180deg, #5a4d3b 0%, #3e3529 100%) !important;
     color: $shop-orange !important;
@@ -194,7 +194,7 @@ $shop-orange: #ff981f;
     }
 }
 
-// Prestige Store extras: full-width Prestige banner and section headings
+// Rift Shop extras: full-width Prestige banner and section headings
 .shop-grid.MuiList-root {
     > .shop-feature {
         grid-column: 1 / -1;

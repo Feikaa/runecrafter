@@ -15,18 +15,11 @@ import catalyticStone from "../icons/catalytic_stone_small.png";
 import primordialCrystal from "../icons/primordial_crystal.png";
 import pegasianCrystal from "../icons/pegasian_crystal.png";
 import eternalCrystal from "../icons/eternal_crystal.png";
-import AirOrb from "../icons/air_orb.png";
-import EarthOrb from "../icons/earth_orb.png";
-import WaterOrb from "../icons/water_orb.png";
-import FireOrb from "../icons/fire_orb.png";
-import AstralOrb from "../icons/astral_orb.png";
-import LawOrb from "../icons/law_orb.png";
-import BloodOrb from "../icons/blood_orb.png";
-import WrathOrb from "../icons/wrath_orb.png";
 import pureEssence from "../icons/rune_essence.png";
 import { reloadWithoutSaving } from "../util";
 import CloseIcon from "@mui/icons-material/Close";
 import "../styles/Shop.scss";
+import { logEvent, startRun, shopClickLogger } from "../logger";
 
 export default function PrestigeSection(props) {
 
@@ -40,6 +33,7 @@ export default function PrestigeSection(props) {
     const water = props.water;
     const fire = props.fire;
     const astral = props.astral;
+    const cosmic = props.cosmic || 0;
     const law = props.law;
     const blood = props.blood;
     const wrath = props.wrath;
@@ -62,22 +56,6 @@ export default function PrestigeSection(props) {
     const bloodOutfit = props.bloodOutfit;
     const wrathOutfit = props.wrathOutfit;
 
-    const airOrb = props.airOrb;
-    const setAirOrb = props.setAirOrb;
-    const earthOrb = props.earthOrb;
-    const setEarthOrb = props.setEarthOrb;
-    const waterOrb = props.waterOrb;
-    const setWaterOrb = props.setWaterOrb;
-    const fireOrb = props.fireOrb;
-    const setFireOrb = props.setFireOrb;
-    const astralOrb = props.astralOrb;
-    const setAstralOrb = props.setAstralOrb;
-    const lawOrb = props.lawOrb;
-    const setLawOrb = props.setLawOrb;
-    const bloodOrb = props.bloodOrb;
-    const setBloodOrb = props.setBloodOrb;
-    const wrathOrb = props.wrathOrb;
-    const setWrathOrb = props.setWrathOrb;
 
     const staff = props.staff;
     const setStaff = props.setStaff;
@@ -149,6 +127,8 @@ export default function PrestigeSection(props) {
         // Save everything first (e.g. prestige upgrades bought since the last save),
         // then overwrite / clear the values that prestige resets.
         if (props.saveGame) props.saveGame();
+        logEvent("prestige", `Prestiged to ${prestige + 1}: got ${elem} elemental and ${cata} catalytic stone${elem + cata === 1 ? "" : "s"}.`);
+        startRun(`New run started (prestige ${prestige + 1}).`);
         localStorage.setItem("prestige" + currentMode, prestige + 1);
         localStorage.setItem("elemental" + currentMode, elemental + elem);
         localStorage.setItem("catalytic" + currentMode, catalytic + cata);
@@ -167,6 +147,7 @@ export default function PrestigeSection(props) {
         localStorage.removeItem("water" + currentMode);
         localStorage.removeItem("fire" + currentMode);
         localStorage.removeItem("astral" + currentMode);
+        localStorage.removeItem("cosmic" + currentMode);
         localStorage.removeItem("law" + currentMode);
         localStorage.removeItem("blood" + currentMode);
         localStorage.removeItem("wrath" + currentMode);
@@ -261,16 +242,16 @@ export default function PrestigeSection(props) {
                 <Tooltip disableInteractive title={
                     <React.Fragment>
                         {(staff === "air" || staff === "earth" || staff === "water" || staff === "fire") ?
-                        ((air + earth + water + fire - 9999 >= 10000 || astral + law + blood + wrath >= 10000) ? <Typography>Reset back to Lvl 1, converting all your runes into <font color="aqua">elemental</font> and <font color="yellow">catalytic</font> stones.</Typography>
+                        ((air + earth + water + fire - 9999 >= 10000 || astral + cosmic + law + blood + wrath >= 10000) ? <Typography>Reset back to Lvl 1, converting all your runes into <font color="aqua">elemental</font> and <font color="yellow">catalytic</font> stones.</Typography>
                         : <Typography>You need at least 10k <font color="aqua">elemental</font> or <font color="yellow">catalytic</font> runes.</Typography>)
                         : (staff === "astral" || staff === "law" || staff === "blood" || staff === "wrath") ?
-                        ((air + earth + water + fire >= 10000 || astral + law + blood + wrath - 9999 >= 10000) ? <Typography>Reset back to Lvl 1, converting all your runes into <font color="aqua">elemental</font> and <font color="yellow">catalytic</font> stones.</Typography>
+                        ((air + earth + water + fire >= 10000 || astral + cosmic + law + blood + wrath - 9999 >= 10000) ? <Typography>Reset back to Lvl 1, converting all your runes into <font color="aqua">elemental</font> and <font color="yellow">catalytic</font> stones.</Typography>
                         : <Typography>You need at least 10k <font color="aqua">elemental</font> or <font color="yellow">catalytic</font> runes.</Typography>)
-                        : (air + earth + water + fire >= 10000 || astral + law + blood + wrath >= 10000) ? <Typography>Reset back to Lvl 1, converting all your runes into <font color="aqua">elemental</font> and <font color="yellow">catalytic</font> stones.</Typography> :
+                        : (air + earth + water + fire >= 10000 || astral + cosmic + law + blood + wrath >= 10000) ? <Typography>Reset back to Lvl 1, converting all your runes into <font color="aqua">elemental</font> and <font color="yellow">catalytic</font> stones.</Typography> :
                         <Typography>You need at least 10k <font color="aqua">elemental</font> or <font color="yellow">catalytic</font> runes.</Typography>}
                         </React.Fragment>} arrow placement="top">
                         <span className="shop-feature" style={{width: "250px", display: "block"}}>
-                    <Button sx={{border: 2, color: "gold", height: "80px", width: "250px", backgroundColor: "#151111"}} disabled={(staff === "air" || staff === "earth" || staff === "water" || staff === "fire") ? (air + earth + water + fire - 9999 >= 10000 || astral + law + blood + wrath >= 10000) ? false : true : (air + earth + water + fire >= 10000 || astral + law + blood + wrath >= 10000) ? false : true} onClick={handleClickOpen}>
+                    <Button sx={{border: 2, color: "gold", height: "80px", width: "250px", backgroundColor: "#151111"}} data-nolog disabled={(staff === "air" || staff === "earth" || staff === "water" || staff === "fire") ? (air + earth + water + fire - 9999 >= 10000 || astral + cosmic + law + blood + wrath >= 10000) ? false : true : (air + earth + water + fire >= 10000 || astral + cosmic + law + blood + wrath >= 10000) ? false : true} onClick={handleClickOpen}>
                         <b>Prestige</b>&nbsp; <img src={Prestige} alt="Prestige" height="62px" width="32px"></img>
                     </Button>
                     <Dialog
@@ -285,14 +266,14 @@ export default function PrestigeSection(props) {
                                 <br></br>
                                 <br></br>
                                 <b>You will receive <font color="aqua">{Math.floor((air + earth + water + fire) / 10000)} elemental stone(s)</font>,
-                                and <font color="yellow">{Math.floor((astral + law + blood + wrath) / 10000)} catalytic stone(s)</font>.</b>
+                                and <font color="yellow">{Math.floor((astral + cosmic + law + blood + wrath) / 10000)} catalytic stone(s)</font>.</b>
                             </DialogContentText>
                         </DialogContent>
                         <DialogActions>
                             <Button onClick={handleClose} sx={{color: "red"}}>No</Button>
                             <Button onClick={() => {
                                 var newElem = Math.floor((air + earth + water + fire) / 10000);
-                                var newCata = Math.floor((astral + law + blood + wrath) / 10000);
+                                var newCata = Math.floor((astral + cosmic + law + blood + wrath) / 10000);
                                 if (mode === "normal") {
                                     remove("", newElem, newCata);
                                 } else {
@@ -484,7 +465,8 @@ export default function PrestigeSection(props) {
 
                 <Tooltip disableInteractive title={
                     <React.Fragment>
-                        <Typography>Grants a random rune every time an essence is mined.</Typography>
+                        <Typography>Grants a random rune you can craft every time an essence is mined.</Typography>
+                        <Typography variant="body2" sx={{color: "#c8b99a"}}>With the Trimmed Runecrafting Cape, it can grant any rune.</Typography>
                         </React.Fragment>} arrow placement="top">
                         <span style={{width: "250px", display: "block"}}>
                     <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={pegasian ? true : elemental < 2 ? true : catalytic < 1 ? true : false} onClick={() => {
@@ -539,252 +521,6 @@ export default function PrestigeSection(props) {
 
                 <br></br>
 
-                <Tooltip disableInteractive title={
-                    <React.Fragment>
-                        <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
-                        </React.Fragment>} arrow placement="top">
-                        <span style={{width: "250px", display: "block"}}>
-                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={airOrb ? true : elemental < 5 ? true : catalytic < 5 ? true : false} onClick={() => {
-                        setElemental(elemental - 5);
-                        setCatalytic(catalytic - 5);
-                        setAirOrb(true);
-                    }}>
-                        Air Orb <img src={AirOrb} alt="Air Orb" height="32px" width="32px"></img>
-                        <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: airOrb ? "black" : elemental >= 5 ? "#3fd35f" : "#ff5a4d"}} width="55px">
-                        <img src={elementalStone} alt="Elemental stone Amount"></img>
-                        <br></br>5
-                        </Box>
-
-                        <Box sx={{border: 1, width: "39px", color: airOrb ? "black" : catalytic >= 5 ? "#3fd35f" : "#ff5a4d"}}>
-                        <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
-                        <br></br>5
-                        </Box>
-
-                        </Grid>
-                    </Button>
-                    </span>
-                </Tooltip>
-
-                <br></br>
-
-                <Tooltip disableInteractive title={
-                    <React.Fragment>
-                        <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
-                        </React.Fragment>} arrow placement="top">
-                        <span style={{width: "250px", display: "block"}}>
-                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={earthOrb ? true : elemental < 5 ? true : catalytic < 5 ? true : false} onClick={() => {
-                        setElemental(elemental - 5);
-                        setCatalytic(catalytic - 5);
-                        setEarthOrb(true);
-                    }}>
-                        Earth Orb <img src={EarthOrb} alt="Earth Orb" height="32px" width="32px"></img>
-                        <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: earthOrb ? "black" : elemental >= 5 ? "#3fd35f" : "#ff5a4d"}} width="55px">
-                        <img src={elementalStone} alt="Elemental stone Amount"></img>
-                        <br></br>5
-                        </Box>
-
-                        <Box sx={{border: 1, width: "39px", color: earthOrb ? "black" : catalytic >= 5 ? "#3fd35f" : "#ff5a4d"}}>
-                        <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
-                        <br></br>5
-                        </Box>
-
-                        </Grid>
-                    </Button>
-                    </span>
-                </Tooltip>
-
-                <br></br>
-                
-                <Tooltip disableInteractive title={
-                    <React.Fragment>
-                        <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
-                        </React.Fragment>} arrow placement="top">
-                        <span style={{width: "250px", display: "block"}}>
-                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={waterOrb ? true : elemental < 5 ? true : catalytic < 5 ? true : false} onClick={() => {
-                        setElemental(elemental - 5);
-                        setCatalytic(catalytic - 5);
-                        setWaterOrb(true);
-                    }}>
-                        Water Orb <img src={WaterOrb} alt="Water Orb" height="32px" width="32px"></img>
-                        <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: waterOrb ? "black" : elemental >= 5 ? "#3fd35f" : "#ff5a4d"}} width="55px">
-                        <img src={elementalStone} alt="Elemental stone Amount"></img>
-                        <br></br>5
-                        </Box>
-
-                        <Box sx={{border: 1, width: "39px", color: waterOrb ? "black" : catalytic >= 5 ? "#3fd35f" : "#ff5a4d"}}>
-                        <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
-                        <br></br>5
-                        </Box>
-
-                        </Grid>
-                    </Button>
-                    </span>
-                </Tooltip>
-
-                <br></br>
-
-                <Tooltip disableInteractive title={
-                    <React.Fragment>
-                        <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
-                        </React.Fragment>} arrow placement="top">
-                        <span style={{width: "250px", display: "block"}}>
-                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={fireOrb ? true : elemental < 5 ? true : catalytic < 5 ? true : false} onClick={() => {
-                        setElemental(elemental - 5);
-                        setCatalytic(catalytic - 5);
-                        setFireOrb(true);
-                    }}>
-                        Fire Orb <img src={FireOrb} alt="Fire Orb" height="32px" width="32px"></img>
-                        <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: fireOrb ? "black" : elemental >= 5 ? "#3fd35f" : "#ff5a4d"}} width="55px">
-                        <img src={elementalStone} alt="Elemental stone Amount"></img>
-                        <br></br>5
-                        </Box>
-
-                        <Box sx={{border: 1, width: "39px", color: fireOrb ? "black" : catalytic >= 5 ? "#3fd35f" : "#ff5a4d"}}>
-                        <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
-                        <br></br>5
-                        </Box>
-
-                        </Grid>
-                    </Button>
-                    </span>
-                </Tooltip>
-
-                <br></br>
-                
-                <Tooltip disableInteractive title={
-                    <React.Fragment>
-                        <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
-                        </React.Fragment>} arrow placement="top">
-                        <span style={{width: "250px", display: "block"}}>
-                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={astralOrb ? true : elemental < 5 ? true : catalytic < 5 ? true : false} onClick={() => {
-                        setElemental(elemental - 5);
-                        setCatalytic(catalytic - 5);
-                        setAstralOrb(true);
-                    }}>
-                        Astral Orb <img src={AstralOrb} alt="Astral Orb" height="32px" width="32px"></img>
-                        <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: astralOrb ? "black" : elemental >= 5 ? "#3fd35f" : "#ff5a4d"}} width="55px">
-                        <img src={elementalStone} alt="Elemental stone Amount"></img>
-                        <br></br>5
-                        </Box>
-
-                        <Box sx={{border: 1, width: "39px", color: astralOrb ? "black" : catalytic >= 5 ? "#3fd35f" : "#ff5a4d"}}>
-                        <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
-                        <br></br>5
-                        </Box>
-
-                        </Grid>
-                    </Button>
-                    </span>
-                </Tooltip>
-
-                <br></br>
-
-                {lawOutfit === 5 ? 
-                <React.Fragment>
-                <Tooltip disableInteractive title={
-                    <React.Fragment>
-                        <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
-                        </React.Fragment>} arrow placement="top">
-                        <span style={{width: "250px", display: "block"}}>
-                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={lawOrb ? true : elemental < 5 ? true : catalytic < 5 ? true : false} onClick={() => {
-                        setElemental(elemental - 5);
-                        setCatalytic(catalytic - 5);
-                        setLawOrb(true);
-                    }}>
-                        Law Orb <img src={LawOrb} alt="Law Orb" height="32px" width="32px"></img>
-                        <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: lawOrb ? "black" : elemental >= 5 ? "#3fd35f" : "#ff5a4d"}} width="55px">
-                        <img src={elementalStone} alt="Elemental stone Amount"></img>
-                        <br></br>5
-                        </Box>
-
-                        <Box sx={{border: 1, width: "39px", color: lawOrb ? "black" : catalytic >= 5 ? "#3fd35f" : "#ff5a4d"}}>
-                        <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
-                        <br></br>5
-                        </Box>
-
-                        </Grid>
-                    </Button>
-                    </span>
-                </Tooltip>
-
-                <br></br>
-                </React.Fragment>
-                :
-                ""}
-
-                {bloodOutfit === 5 ? 
-                <React.Fragment>
-                <Tooltip disableInteractive title={
-                    <React.Fragment>
-                        <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
-                        </React.Fragment>} arrow placement="top">
-                        <span style={{width: "250px", display: "block"}}>
-                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={bloodOrb ? true : elemental < 5 ? true : catalytic < 5 ? true : false} onClick={() => {
-                        setElemental(elemental - 5);
-                        setCatalytic(catalytic - 5);
-                        setBloodOrb(true);
-                    }}>
-                        Blood Orb <img src={BloodOrb} alt="Blood Orb" height="32px" width="32px"></img>
-                        <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: bloodOrb ? "black" : elemental >= 5 ? "#3fd35f" : "#ff5a4d"}} width="55px">
-                        <img src={elementalStone} alt="Elemental stone Amount"></img>
-                        <br></br>5
-                        </Box>
-
-                        <Box sx={{border: 1, width: "39px", color: bloodOrb ? "black" : catalytic >= 5 ? "#3fd35f" : "#ff5a4d"}}>
-                        <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
-                        <br></br>5
-                        </Box>
-
-                        </Grid>
-                    </Button>
-                    </span>
-                </Tooltip>
-
-                <br></br>
-                </React.Fragment>
-                :
-                ""}
-
-                {wrathOutfit === 5 ? 
-                <React.Fragment>
-                <Tooltip disableInteractive title={
-                    <React.Fragment>
-                        <Typography>It looks like you need to attach this to something to utilize its power.</Typography>
-                        </React.Fragment>} arrow placement="top">
-                        <span style={{width: "250px", display: "block"}}>
-                    <Button key={"auto altar"} sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={wrathOrb ? true : elemental < 5 ? true : catalytic < 5 ? true : false} onClick={() => {
-                        setElemental(elemental - 5);
-                        setCatalytic(catalytic - 5);
-                        setWrathOrb(true);
-                    }}>
-                        Wrath Orb <img src={WrathOrb} alt="Wrath Orb" height="32px" width="32px"></img>
-                        <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-                        <Box sx={{border: 1, width: "39px", color: wrathOrb ? "black" : elemental >= 5 ? "#3fd35f" : "#ff5a4d"}} width="55px">
-                        <img src={elementalStone} alt="Elemental stone Amount"></img>
-                        <br></br>5
-                        </Box>
-
-                        <Box sx={{border: 1, width: "39px", color: wrathOrb ? "black" : catalytic >= 5 ? "#3fd35f" : "#ff5a4d"}}>
-                        <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
-                        <br></br>5
-                        </Box>
-
-                        </Grid>
-                    </Button>
-                    </span>
-                </Tooltip>
-
-                <br></br>
-                </React.Fragment>
-                :
-                ""}
 
                 </React.Fragment>
             </List>
@@ -794,17 +530,17 @@ export default function PrestigeSection(props) {
     return (
         <ThemeProvider theme={theme}>
             <Box sx={{paddingBottom: "15px", mx: "auto", marginRight: "0.5%", marginLeft: "auto"}}>
-                <Button variant="contained" color="prestige" className="osrs-button" onClick={toggleDrawer(true)}>Prestige Store</Button>
+                <Button variant="contained" color="prestige" className="osrs-button" onClick={toggleDrawer(true)}>Rift Shop</Button>
                 <Dialog
                 open={state}
                 onClose={toggleDrawer(false)}
                 maxWidth={false}
                 PaperProps={{ className: "osrs-shop" }}>
                     <div className="shop-titlebar">
-                        <span className="shop-title">Guardian's Prestige Store</span>
+                        <span className="shop-title">Rift Shop</span>
                         <IconButton className="shop-close" onClick={toggleDrawer(false)} aria-label="Close shop" size="small"><CloseIcon fontSize="small" /></IconButton>
                     </div>
-                    <div className="shop-body">
+                    <div className="shop-body" onClickCapture={shopClickLogger}>
                         {list("left")}
                     </div>
                     <div className="shop-footer">

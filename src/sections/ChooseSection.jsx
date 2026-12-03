@@ -5,6 +5,7 @@ import earthRune from "../icons/earth_rune_small.png";
 import waterRune from "../icons/water_rune_small.png";
 import fireRune from "../icons/fire_rune_small.png";
 import astralRune from "../icons/astral_rune_small.png";
+import cosmicRune from "../icons/cosmic_rune_small.png";
 import lawRune from "../icons/law_rune_small.png";
 import bloodRune from "../icons/blood_rune_small.png";
 import wrathRune from "../icons/wrath_rune_small.png";
@@ -53,6 +54,9 @@ export default function ChooseSection(props) {
                     </MenuItem> : ""}
                     {autoaltar >= 4 ? <MenuItem value="fire">Fire&nbsp;
                         <img src={fireRune} alt="Fire Rune"></img>
+                    </MenuItem> : ""}
+                    {autoaltar >= 4 ? <MenuItem value="cosmic">Cosmic&nbsp;
+                        <img src={cosmicRune} alt="Cosmic Rune"></img>
                     </MenuItem> : ""}
                     {autoaltar >= 5 ? <MenuItem value="astral">Astral&nbsp;
                         <img src={astralRune} alt="Astral Rune"></img>

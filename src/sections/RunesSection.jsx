@@ -45,6 +45,7 @@ import astralStaff from "../icons/astral_staff.png";
 import lawStaff from "../icons/law_staff.png";
 import bloodStaff from "../icons/blood_staff.png";
 import wrathStaff from "../icons/wrath_staff.png";
+import cosmicRune from "../icons/cosmic_rune_small.png";
 import React, {useState} from "react";
 import { formatNumber, formatStack, stackColor } from "../util";
 import { createTheme } from "@mui/material";
@@ -52,7 +53,7 @@ import { ThemeProvider } from "@mui/system";
 
 const RUNE_LIST = [
   ["air", airRune, airStaff], ["earth", earthRune, earthStaff], ["water", waterRune, waterStaff], ["fire", fireRune, fireStaff],
-  ["astral", astralRune, astralStaff], ["law", lawRune, lawStaff], ["blood", bloodRune, bloodStaff], ["wrath", wrathRune, wrathStaff],
+  ["astral", astralRune, astralStaff], ["cosmic", cosmicRune, null], ["law", lawRune, lawStaff], ["blood", bloodRune, bloodStaff], ["wrath", wrathRune, wrathStaff],
 ];
 
 export default function RunesSection(props) {
@@ -111,7 +112,7 @@ export default function RunesSection(props) {
     const infinityOutfit = props.infinityOutfit;
 
     const staff = props.staff;
-    const runes = { air, earth, water, fire, astral, law, blood, wrath };
+    const runes = { air, earth, water, fire, astral, cosmic: props.cosmic || 0, law, blood, wrath };
 
     const timer = props.timer;
     const setTimer = props.setTimer;
@@ -181,7 +182,7 @@ export default function RunesSection(props) {
                   <ul>
                     <li><Typography><font color="white">5% chance to double law runes crafted, giving twice as much experience.</font></Typography></li>
                     <li><Typography><font color="white">Stores an additional 2 essence.</font></Typography></li>
-                    <li><Typography><font color="white">Grants access to the <font color="blue">Law Orb</font> Prestige Upgrade.</font></Typography></li>
+                    <li><Typography><font color="white">Unlocks the <font color="blue">Law Staff</font> in the Upgrades shop.</font></Typography></li>
                     <li><Typography><font color="white">When crafting runes (excl. Law), you receive law runes equal to 10% of the runes crafted.</font></Typography></li>
                   </ul>
                 </React.Fragment>
@@ -207,7 +208,7 @@ export default function RunesSection(props) {
                   <ul>
                     <li><Typography><font color="white">5% chance to double blood runes crafted, giving twice as much experience.</font></Typography></li>
                     <li><Typography><font color="white">Stores an additional 2 essence.</font></Typography></li>
-                    <li><Typography><font color="white">Grants access to the <font color="red">Blood Orb</font> Prestige Upgrade.</font></Typography></li>
+                    <li><Typography><font color="white">Unlocks the <font color="red">Blood Staff</font> in the Upgrades shop.</font></Typography></li>
                     <li><Typography><font color="white">When crafting runes (excl. Blood), you receive blood runes equal to 10% of the runes crafted.</font></Typography></li>
                   </ul>
                 </React.Fragment>
@@ -233,7 +234,7 @@ export default function RunesSection(props) {
                   <ul>
                     <li><Typography><font color="white">5% chance to double wrath runes crafted, giving twice as much experience.</font></Typography></li>
                     <li><Typography><font color="white">Stores an additional 2 essence.</font></Typography></li>
-                    <li><Typography><font color="white">Grants access to the <font color="black">Wrath Orb</font> Prestige Upgrade.</font></Typography></li>
+                    <li><Typography><font color="white">Unlocks the <font color="black">Wrath Staff</font> in the Upgrades shop.</font></Typography></li>
                     <li><Typography><font color="white">When crafting runes (excl. Wrath), you receive wrath runes equal to 10% of the runes crafted.</font></Typography></li>
                   </ul>
                 </React.Fragment>
@@ -262,7 +263,7 @@ export default function RunesSection(props) {
                     <li><Typography><font color="white">Every 5 minutes, generate 5000 law, blood, or wrath runes of your choice.</font></Typography></li>
                     <li><Typography><font color="white">Battlestaff drops are rolled twice.</font></Typography></li>
                     <li><Typography><font color="white">Stores an additional 12 essence.</font></Typography></li>
-                    <li><Typography><font color="white">Grants access to the <font color="blue">Law Orb</font>, <font color="red">Blood Orb</font>, and <font color="black">Wrath Orb</font> Prestige Upgrades.</font></Typography></li>
+                    <li><Typography><font color="white">Unlocks the <font color="blue">Law</font>, <font color="red">Blood</font> and <font color="black">Wrath Staves</font> in the Upgrades shop.</font></Typography></li>
                     <li><Typography><font color="white">When crafting runes (excl. Law, Blood, Wrath), you receive law, blood, and wrath runes equal to 10% of the runes crafted.</font></Typography></li>
                   </ul>
                 </React.Fragment>

@@ -5,6 +5,7 @@ import earthRune from "../icons/earth_rune_small.png";
 import waterRune from "../icons/water_rune_small.png";
 import fireRune from "../icons/fire_rune_small.png";
 import astralRune from "../icons/astral_rune_small.png";
+import cosmicRune from "../icons/cosmic_rune_small.png";
 import lawRune from "../icons/law_rune_small.png";
 import bloodRune from "../icons/blood_rune_small.png";
 import wrathRune from "../icons/wrath_rune_small.png";
@@ -19,6 +20,7 @@ const TILES = [
     { key: "water", label: "Water runes crafted", icon: waterRune, get: (s) => s.runes.water },
     { key: "fire", label: "Fire runes crafted", icon: fireRune, get: (s) => s.runes.fire },
     { key: "astral", label: "Astral runes crafted", icon: astralRune, get: (s) => s.runes.astral },
+    { key: "cosmic", label: "Cosmic runes crafted", icon: cosmicRune, get: (s) => s.runes.cosmic },
     { key: "law", label: "Law runes crafted", icon: lawRune, get: (s) => s.runes.law },
     { key: "blood", label: "Blood runes crafted", icon: bloodRune, get: (s) => s.runes.blood },
     { key: "wrath", label: "Wrath runes crafted", icon: wrathRune, get: (s) => s.runes.wrath },
@@ -30,13 +32,17 @@ const TILES = [
 
 const totalEssence = (s) => Object.values(s.essence).reduce((a, b) => a + b, 0);
 
-// Short numbers so they fit a small skill-style tile: 999 / 12K / 3M / 1B
+// Short numbers so they fit a small skill-style tile: 999 / 1.2K / 12K / 1.2M / 3B
+// (one decimal below 10, rounded down so it never overstates)
 function shortNumber(n) {
     n = Math.floor(n || 0);
     if (n < 1000) return String(n);
-    if (n < 1000000) return Math.floor(n / 1000) + "K";
-    if (n < 1000000000) return Math.floor(n / 1000000) + "M";
-    return Math.floor(n / 1000000000) + "B";
+    for (const [size, suffix] of [[1e9, "B"], [1e6, "M"], [1e3, "K"]]) {
+        if (n >= size) {
+            const v = n / size;
+            return (v < 10 ? Math.floor(v * 10) / 10 : Math.floor(v)) + suffix;
+        }
+    }
 }
 
 // OSRS skills-tab style statistics, shown in the inventory panel's stats tab.

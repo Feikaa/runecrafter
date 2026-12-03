@@ -24,6 +24,8 @@ import FileUploadIcon from '@mui/icons-material/FileUpload';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import zmiIcon from "./icons/zmi.ico";
 import ironmanIcon from "./icons/ironman.ico";
+import LogSection from "./sections/LogSection";
+import { initLog } from "./logger";
 import { loadValue, isSaveSkipped, reloadWithoutSaving, emptyStats, normalizeStats, addStats } from "./util";
 
 // Autosave every 30 seconds (it also saves whenever the tab is hidden or closed).
@@ -61,6 +63,8 @@ function App() {
   const [progress, setProgress] = useState(() => load("progress", 0));
   const [lvl, setLvl] = useState(() => load("lvl", 1));
   const [prestige] = useState(() => load("prestige", 0));
+  // Start the game log once (logs "New run started" for a fresh save, then the session start).
+  useState(() => initLog(suffix, `level ${lvl}, prestige ${prestige}, ${mode} mode`));
   const [pBoost] = useState(() => load("pBoost", 0));
   const [xp, setXp] = useState(() => load("xp", 0));
   const [totalxp, setTotalxp] = useState(() => load("totalxp", 0));
@@ -71,6 +75,7 @@ function App() {
   const [water, setWater] = useState(() => load("water", 0));
   const [fire, setFire] = useState(() => load("fire", 0));
   const [astral, setAstral] = useState(() => load("astral", 0));
+  const [cosmic, setCosmic] = useState(() => load("cosmic", 0));
   const [law, setLaw] = useState(() => load("law", 0));
   const [blood, setBlood] = useState(() => load("blood", 0));
   const [wrath, setWrath] = useState(() => load("wrath", 0));
@@ -111,7 +116,8 @@ function App() {
   const [bloodOutfit, setBloodOutfit] = useState(() => load("bloodoutfit", 0));
   const [wrathOutfit, setWrathOutfit] = useState(() => load("wrathoutfit", 0));
   const [infinityOutfit, setInfinityOutfit] = useState(() => load("infinityoutfit", 0));
-  const [battlestaff, setBattlestaff] = useState(() => load("battlestaff", 0));
+  // You can only carry one battlestaff at a time.
+  const [battlestaff, setBattlestaff] = useState(() => Math.min(1, load("battlestaff", 0)));
   const [timer, setTimer] = useState(() => load("timer", 0));
   const [ouraniaAltar, setOuraniaAltar] = useState(() => mode === "zmi" ? true : load("ouraniaaltar", false));
   const [elementalOffer, setElementalOffer] = useState(() => load("elementaloffer", false));
@@ -126,14 +132,6 @@ function App() {
   const [primordial, setPrimordial] = useState(() => load("primordial", false));
   const [pegasian, setPegasian] = useState(() => load("pegasian", false));
   const [eternal, setEternal] = useState(() => load("eternal", false));
-  const [airOrb, setAirOrb] = useState(() => load("airorb", false));
-  const [earthOrb, setEarthOrb] = useState(() => load("earthorb", false));
-  const [waterOrb, setWaterOrb] = useState(() => load("waterorb", false));
-  const [fireOrb, setFireOrb] = useState(() => load("fireorb", false));
-  const [astralOrb, setAstralOrb] = useState(() => load("astralorb", false));
-  const [lawOrb, setLawOrb] = useState(() => load("laworb", false));
-  const [bloodOrb, setBloodOrb] = useState(() => load("bloodorb", false));
-  const [wrathOrb, setWrathOrb] = useState(() => load("wrathorb", false));
   const [staff, setStaff] = useState(() => load("staff", ""));
 
   // Statistics. Lifetime stats are saved (and survive prestige); session stats reset on reload.
@@ -185,7 +183,7 @@ const theme = createTheme({
     if (isSaveSkipped()) return;
     const values = {
       inventory: inventory.length, inventoryitems: inventory.map((item) => item.props.item), pouchtype: pouchType, progress, lvl, prestige, pBoost, xp, totalxp,
-      air, earth, water, fire, astral, law, blood, wrath,
+      air, earth, water, fire, astral, cosmic, law, blood, wrath,
       elemental, catalytic, extra,
       airgloves: airGloves, earthgloves: earthGloves, watergloves: waterGloves, firegloves: fireGloves,
       airlvl: airLvl, earthlvl: earthLvl, waterlvl: waterLvl, firelvl: fireLvl,
@@ -195,8 +193,6 @@ const theme = createTheme({
       battlestaff, timer,
       runecraftcape: runecraftCape, ringoftheelements: ringofElements, ringcharge: ringCharge,
       smashing, primordial, pegasian, eternal,
-      airorb: airOrb, earthorb: earthOrb, waterorb: waterOrb, fireorb: fireOrb,
-      astralorb: astralOrb, laworb: lawOrb, bloodorb: bloodOrb, wrathorb: wrathOrb,
       elementaloffer: elementalOffer, catalyticoffer: catalyticOffer,
       daeyalt, dark, stats,
     };
@@ -304,6 +300,7 @@ const theme = createTheme({
           <Tooltip disableInteractive title="Save (also autosaves every 30s and when you leave)">
             <Button className="osrs-button header-button" startIcon={<SaveIcon />} onClick={() => { save(); notify("Progress Saved!"); }}>Save</Button>
           </Tooltip>
+          <LogSection />
           <Tooltip disableInteractive title={mute ? "Unmute" : "Mute"}>
             <IconButton className="osrs-icon-button" color="primary" onClick={() => setMute(!mute)}>
               {mute ? <VolumeOffIcon /> : <VolumeUpIcon />}
@@ -372,8 +369,8 @@ const theme = createTheme({
         </Dialog>
       <TitleSection mode={mode}/>
       <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-      {(mode !== "ironman" && (air + earth + water + fire >= 10000 || astral + law + blood + wrath >= 10000 || prestige >= 1)) ? <PrestigeSection prestige={prestige} pBoost={pBoost} lvl={lvl} elemental={elemental} catalytic={catalytic} setElemental={setElemental} setCatalytic={setCatalytic}
-                                                     air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral}
+      {(mode !== "ironman" && (air + earth + water + fire >= 10000 || astral + cosmic + law + blood + wrath >= 10000 || prestige >= 1)) ? <PrestigeSection prestige={prestige} pBoost={pBoost} lvl={lvl} elemental={elemental} catalytic={catalytic} setElemental={setElemental} setCatalytic={setCatalytic}
+                                                     air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral} cosmic={cosmic} setCosmic={setCosmic}
                                                      law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
                                                      mode={mode} saveGame={() => saveRef.current()}
                                                      runecraftCape={runecraftCape} setRunecraftCape={setRunecraftCape}
@@ -385,11 +382,9 @@ const theme = createTheme({
                                                      pegasian={pegasian} setPegasian={setPegasian}
                                                      eternal={eternal} setEternal={setEternal} setEssenceType={setEssenceType}
                                                      lawOutfit={lawOutfit} bloodOutfit={bloodOutfit} wrathOutfit={wrathOutfit}
-                                                     airOrb={airOrb} setAirOrb={setAirOrb} earthOrb={earthOrb} setEarthOrb={setEarthOrb} waterOrb={waterOrb} setWaterOrb={setWaterOrb} fireOrb={fireOrb} setFireOrb={setFireOrb} astralOrb={astralOrb} setAstralOrb={setAstralOrb}
-                                                     lawOrb={lawOrb} setLawOrb={setLawOrb} bloodOrb={bloodOrb} setBloodOrb={setBloodOrb} wrathOrb={wrathOrb} setWrathOrb={setWrathOrb}
                                                      staff={staff} setStaff={setStaff}/> : ""}
       {<ModeSection lvl={lvl} prestige={prestige} mode={mode} air={air} earth={earth} water={water} fire={fire} astral={astral} law={law} blood={blood} wrath={wrath}></ModeSection> }
-      <UpgradesSection lvl={lvl} prestige={prestige} air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral}
+      <UpgradesSection lvl={lvl} prestige={prestige} air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral} cosmic={cosmic} setCosmic={setCosmic}
                        law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath} combination={combination}
                        autoclick={autoclick} setAutoclick={setAutoclick}
                        airLvl={airLvl} setAirLvl={setAirLvl} earthLvl={earthLvl} setEarthLvl={setEarthLvl} waterLvl={waterLvl} setWaterLvl={setWaterLvl} fireLvl={fireLvl} setFireLvl={setFireLvl}
@@ -407,12 +402,13 @@ const theme = createTheme({
                        wrathOutfit={wrathOutfit} setWrathOutfit={setWrathOutfit}
                        infinityOutfit={infinityOutfit} setInfinityOutfit={setInfinityOutfit}
                        elementalOffer={elementalOffer} setElementalOffer={setElementalOffer} catalyticOffer={catalyticOffer} setCatalyticOffer={setCatalyticOffer}
-                       essenceType={essenceType} setEssenceType={setEssenceType} setInventory={setInventory} setExtra={setExtra} staff={staff}
+                       essenceType={essenceType} setEssenceType={setEssenceType} setInventory={setInventory} setExtra={setExtra} staff={staff} setStaff={setStaff}
+                       battlestaff={battlestaff} setBattlestaff={setBattlestaff}
                        ouraniaAltar={ouraniaAltar} setOuraniaAltar={setOuraniaAltar} mode={mode}/>
       {autoaltar > 0 ? (!combination ? <ChooseSection runename={runename} setRunename={setRunename} autoaltar={autoaltar} ouraniaAltar={ouraniaAltar}/> : <ChooseSectionCombo runename={runename} setRunename={setRunename} autoaltar={autoaltar} ouraniaAltar={ouraniaAltar}/>) : ""}
       </Grid>
       <XPSection progress={progress} lvl={lvl} xp={xp} prestige={prestige} pBoost={pBoost} totalxp={totalxp} nextxp={nextxp} setNextxp={setNextxp} runecraftCape={runecraftCape}/>
-      <RunesSection prestige={prestige} air={air} earth={earth} water={water} fire={fire} astral={astral} law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath} 
+      <RunesSection prestige={prestige} air={air} earth={earth} water={water} fire={fire} astral={astral} cosmic={cosmic} law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath} 
                     elemental={elemental} catalytic={catalytic}
                     bonus={bonus} hat={hat} top={top} bottom={bottom} boots={boots}
                     lawOutfit={lawOutfit} bloodOutfit={bloodOutfit} wrathOutfit={wrathOutfit} infinityOutfit={infinityOutfit}
@@ -429,15 +425,15 @@ const theme = createTheme({
           {dark ? <FormControlLabel value="dark_essence" control={<Radio size="small" />} label="Dark (2x XP)"></FormControlLabel> : ""}
         </RadioGroup>
       </FormControl>}
-      <ClickSection recordStats={recordStats} pouchType={pouchType} setPouchType={setPouchType} mute={mute} inventory={inventory} setInventory={setInventory} autoclick={autoclick} smashing={smashing} pouch={pouch} extra={extra} setExtra={setExtra} essenceType={essenceType}
+      <ClickSection lvl={lvl} runecraftCape={runecraftCape} recordStats={recordStats} pouchType={pouchType} setPouchType={setPouchType} mute={mute} inventory={inventory} setInventory={setInventory} autoclick={autoclick} smashing={smashing} pouch={pouch} extra={extra} setExtra={setExtra} essenceType={essenceType}
                     primordial={primordial} pegasian={pegasian}
-                    air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral}
+                    air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral} cosmic={cosmic} setCosmic={setCosmic}
                     law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
                     bonus={bonus}
                     bloodOutfit={bloodOutfit} lawOutfit={lawOutfit} wrathOutfit={wrathOutfit} infinityOutfit={infinityOutfit}/>
       <RunecraftSection recordStats={recordStats} pouchType={pouchType} mute={mute} lvl={lvl} setLvl={setLvl} prestige={prestige} pBoost={pBoost} inventory={inventory} setInventory={setInventory} xp={xp} setXp={setXp} totalxp={totalxp} setTotalxp={setTotalxp} 
                         progress={progress} setProgress={setProgress}
-                        air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral}
+                        air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral} cosmic={cosmic} setCosmic={setCosmic}
                         law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
                         airLvl={airLvl} earthLvl={earthLvl} waterLvl={waterLvl} fireLvl={fireLvl}
                         astralLvl={astralLvl} lawLvl={lawLvl} bloodLvl={bloodLvl} wrathLvl={wrathLvl}
@@ -449,13 +445,11 @@ const theme = createTheme({
                         essenceType={essenceType} ouraniaAltar={ouraniaAltar} bloodEssence={bloodEssence} setBloodEssence={setBloodEssence}
                         eternal={eternal}
                         combination={combination} mode={mode}
-                        airOrb={airOrb} earthOrb={earthOrb} waterOrb={waterOrb} fireOrb={fireOrb} astralOrb={astralOrb}
-                        lawOrb={lawOrb} bloodOrb={bloodOrb} wrathOrb={wrathOrb}
                         staff={staff} setStaff={setStaff}
                         battlestaff={battlestaff} setBattlestaff={setBattlestaff}
                         ringofElements={ringofElements} ringCharge={ringCharge} setRingCharge={setRingCharge}/>
       <InventorySection stats={stats} sessionStats={sessionStats} inventory={inventory} extra={extra} pouch={pouch} lawOutfit={lawOutfit} bloodOutfit={bloodOutfit} wrathOutfit={wrathOutfit} battlestaff={battlestaff} bloodEssence={bloodEssence}
-                        air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral}
+                        air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral} cosmic={cosmic} setCosmic={setCosmic}
                         law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
                         mute={mute} staff={staff}
                         airGloves={airGloves} earthGloves={earthGloves} waterGloves={waterGloves} fireGloves={fireGloves} ringofElements={ringofElements} ringCharge={ringCharge} setRingCharge={setRingCharge}

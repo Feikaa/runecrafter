@@ -18,7 +18,7 @@ Master Runecrafter: When all 4 master runecrafter pieces are bought, you get a +
 Ethereal Set Bonus:
   - 5% chance to double law/blood/wrath runes crafted, giving twice as much experience.
   - Stores an additional 2 essence (for each set).
-  - Grants access to the Law/Blood/Wrath Orb Prestige Upgrades.
+  - Unlocks the Law/Blood/Wrath Staff in the Upgrades shop.
   - When crafting runes (excl. Law/Blood/Wrath), you receive law/blood/wrath runes equal to 10% of the runes crafted.
   
 Upon buying all 3 ethereal sets, you can buy the Infinity Ethereal Set.
@@ -29,12 +29,12 @@ Infinity Ethereal Set Bonus:
   - Every 5 minutes, generate 5000 law, blood, or wrath runes of your choice.
   - Battlestaff drops are rolled twice.
   - Stores an additional 12 essence.
-  - Grants access to the Law Orb, Blood Orb, and Wrath Orb Prestige Upgrades.
+  - Unlocks the Law, Blood and Wrath Staves in the Upgrades shop.
   - When crafting runes (excl. Law, Blood, Wrath), you receive law, blood, and wrath runes equal to 10% of the runes crafted.
 
 ## Prestige Notes
 
-Prestige is available when you have at least 10,000 elemental (air, earth, water, fire) or catalytic (astral, law, blood, wrath) runes. Upon prestiging, for every 10,000 elemental runes you have, you will get 1 elemental stone, and for every 10,000 catalytic runes you have, you will get 1 catalytic stone. These stones are used to purchase Prestige Upgrades. Also, you will get an xp and rune crafting bonus equal to the total number of elemental and catalytic stones you gain from prestiging to the next level.
+Prestige is available when you have at least 10,000 elemental (air, earth, water, fire) or catalytic (cosmic, astral, law, blood, wrath) runes. Upon prestiging, for every 10,000 elemental runes you have, you will get 1 elemental stone, and for every 10,000 catalytic runes you have, you will get 1 catalytic stone. These stones are used to buy upgrades in the Rift Shop. Also, you will get an xp and rune crafting bonus equal to the total number of elemental and catalytic stones you gain from prestiging to the next level.
 
 Runecrafting Cape: Gives an invisible +1 level bonus, allowing you to craft runes 1 level before their required level. Buying this upgrade unlocks the Trimmed Runecrafting Cape upgrade which is 10 elemental and 10 catalytic stones.
 

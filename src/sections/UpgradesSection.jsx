@@ -12,6 +12,16 @@ import astralRune from "../icons/astral_rune_small.png";
 import lawRune from "../icons/law_rune_small.png";
 import bloodRune from "../icons/blood_rune_small.png";
 import wrathRune from "../icons/wrath_rune_small.png";
+import cosmicRune from "../icons/cosmic_rune_small.png";
+import battlestaffIcon from "../icons/battlestaff.png";
+import airStaff from "../icons/air_staff.png";
+import earthStaff from "../icons/earth_staff.png";
+import waterStaff from "../icons/water_staff.png";
+import fireStaff from "../icons/fire_staff.png";
+import astralStaff from "../icons/astral_staff.png";
+import lawStaff from "../icons/law_staff.png";
+import bloodStaff from "../icons/blood_staff.png";
+import wrathStaff from "../icons/wrath_staff.png";
 import automine1 from "../icons/automine1.png";
 import automine2 from "../icons/automine2.png";
 import automine3 from "../icons/automine3.png";
@@ -81,6 +91,7 @@ import darkEssence from "../icons/dark_essence.webp";
 import zmiAltar from "../icons/ourania_altar.png";
 import DemonOffer from "../icons/demon_offer.png";
 import SinisterOffer from "../icons/sinister_offer.png";
+import { shopClickLogger } from "../logger";
 
 export default function UpgradesSection(props) {
 
@@ -110,6 +121,11 @@ export default function UpgradesSection(props) {
     const setWrath = props.setWrath;
 
     const staff = props.staff;
+    const setStaff = props.setStaff;
+    const cosmic = props.cosmic || 0;
+    const setCosmic = props.setCosmic;
+    const battlestaff = props.battlestaff;
+    const setBattlestaff = props.setBattlestaff;
 
     const airGloves = props.airGloves;
     const setAirGloves = props.setAirGloves;
@@ -248,6 +264,74 @@ export default function UpgradesSection(props) {
         }
         setState(open);
     };
+
+    // Staves: unlimited runes of one type for the rest of the run.
+    // Law, blood and wrath staves need the matching ethereal outfit. One staff at a time.
+    const STAFF_RUNE_COST = 30000;
+    const STAFF_COSMIC_COST = 10000;
+    const UNLIMITED = 100000; // stand-in amount the shop uses for the staff's rune
+
+    function renderStaves() {
+        const staves = {
+            air: [air, setAir, airRune, airStaff],
+            earth: [earth, setEarth, earthRune, earthStaff],
+            water: [water, setWater, waterRune, waterStaff],
+            fire: [fire, setFire, fireRune, fireStaff],
+            astral: [astral, setAstral, astralRune, astralStaff],
+            law: [law, setLaw, lawRune, lawStaff],
+            blood: [blood, setBlood, bloodRune, bloodStaff],
+            wrath: [wrath, setWrath, wrathRune, wrathStaff],
+        };
+        const locked = { law: lawOutfit < 5, blood: bloodOutfit < 5, wrath: wrathOutfit < 5 };
+        const ok = "#3fd35f", bad = "#ff5a4d";
+
+        return Object.entries(staves).filter(([r]) => !locked[r]).map(([r, [have, setHave, icon, staffIcon]]) => {
+            const name = r.charAt(0).toUpperCase() + r.slice(1);
+            const owned = staff === r;
+            const canBuy = !owned && have >= STAFF_RUNE_COST && cosmic >= STAFF_COSMIC_COST && battlestaff >= 1;
+            const color = (enough) => (owned ? "black" : enough ? ok : bad);
+            return (
+              <React.Fragment key={"staff-" + r}>
+              <Tooltip disableInteractive arrow placement="top" title={
+                <React.Fragment>
+                  <Typography>{owned ? `You already have the ${name} Staff: unlimited ${r} runes.` : `Gives you unlimited ${r} runes for the rest of this run.`}</Typography>
+                  <Typography variant="body2" sx={{ color: "#c8b99a" }}>
+                    You can only have one staff at a time. Making a new one replaces your current staff.
+                    {battlestaff < 1 ? " Needs a battlestaff, a rare drop when crafting runes." : ""}
+                  </Typography>
+                </React.Fragment>}>
+                <span style={{width: "250px", display: "block"}}>
+              <Button sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={!canBuy} onClick={() => {
+                setCosmic((c) => c - STAFF_COSMIC_COST);
+                setBattlestaff((b) => Math.max(0, b - 1));
+                // The old staff's runes were only the "unlimited" stand-in, so they go with it.
+                if (staff !== "" && staves[staff]) staves[staff][1](0);
+                // The 30k cost is paid, then the rune becomes unlimited.
+                setHave(UNLIMITED);
+                setStaff(r);
+              }}>
+                {name} Staff&nbsp; <img src={staffIcon} alt={name + " staff"} height="32px" width="32px"></img>
+                <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
+                <Box sx={{border: 1, width: "48px", color: color(have >= STAFF_RUNE_COST)}}>
+                  <img src={icon} alt={name + " Rune Amount"}></img>
+                  {STAFF_RUNE_COST}
+                </Box>
+                <Box sx={{border: 1, width: "48px", color: color(cosmic >= STAFF_COSMIC_COST)}}>
+                  <img src={cosmicRune} alt="Cosmic Rune Amount"></img>
+                  {STAFF_COSMIC_COST}
+                </Box>
+                <Box sx={{border: 1, width: "39px", color: color(battlestaff >= 1)}}>
+                  <img src={battlestaffIcon} alt="Battlestaff Amount" width="25px" height="25px"></img>
+                  1
+                </Box>
+                </Grid>
+              </Button>
+              </span>
+              </Tooltip>
+              </React.Fragment>
+            );
+        });
+    }
 
     const list = (anchor) => (
         <Box
@@ -2446,6 +2530,8 @@ export default function UpgradesSection(props) {
               <br></br>
               </React.Fragment> : ""}
 
+              {mode !== "zmi" ? renderStaves() : ""}
+
           </List>
         </Box>
       );
@@ -2463,7 +2549,7 @@ export default function UpgradesSection(props) {
                         <span className="shop-title">Runecrafting Supplies</span>
                         <IconButton className="shop-close" onClick={toggleDrawer(false)} aria-label="Close shop" size="small"><CloseIcon fontSize="small" /></IconButton>
                     </div>
-                    <div className="shop-body">
+                    <div className="shop-body" onClickCapture={shopClickLogger}>
                         {list("left")}
                     </div>
                     <div className="shop-footer">Click an item to buy it. Hover over an item to see what it does.</div>

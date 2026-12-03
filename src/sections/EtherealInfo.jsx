@@ -10,7 +10,7 @@ export const ETHEREAL_SETS = {
         bonuses: [
             "5% chance to craft double law runes (and double XP).",
             "Your pouches hold 2 more essence.",
-            "Unlocks the Law Orb in the Prestige Store.",
+            "Unlocks the Law Staff in the Upgrades shop.",
             "Crafting any other rune also gives you law runes equal to 10% of the runes crafted.",
         ],
     },
@@ -20,7 +20,7 @@ export const ETHEREAL_SETS = {
         bonuses: [
             "5% chance to craft double blood runes (and double XP).",
             "Your pouches hold 2 more essence.",
-            "Unlocks the Blood Orb in the Prestige Store.",
+            "Unlocks the Blood Staff in the Upgrades shop.",
             "Crafting any other rune also gives you blood runes equal to 10% of the runes crafted.",
         ],
     },
@@ -30,7 +30,7 @@ export const ETHEREAL_SETS = {
         bonuses: [
             "5% chance to craft double wrath runes (and double XP).",
             "Your pouches hold 2 more essence.",
-            "Unlocks the Wrath Orb in the Prestige Store.",
+            "Unlocks the Wrath Staff in the Upgrades shop.",
             "Crafting any other rune also gives you wrath runes equal to 10% of the runes crafted.",
         ],
     },

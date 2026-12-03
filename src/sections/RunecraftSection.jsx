@@ -4,6 +4,8 @@ import earthRune from "../icons/earth_rune.png";
 import waterRune from "../icons/water_rune.png";
 import fireRune from "../icons/fire_rune.png";
 import astralRune from "../icons/astral_rune.png";
+import cosmicRune from "../icons/cosmic_rune.png";
+import cosmicSmall from "../icons/cosmic_rune_small.png";
 import lawRune from "../icons/law_rune.webp";
 import bloodRune from "../icons/blood_rune.png";
 import wrathRune from "../icons/wrath_rune.png";
@@ -13,14 +15,6 @@ import mudRune from "../icons/mud_rune.png";
 import smokeRune from "../icons/smoke_rune.png";
 import steamRune from "../icons/steam_rune.png";
 import lavaRune from "../icons/lava_rune.png";
-import AirOrb from "../icons/air_orb.png";
-import EarthOrb from "../icons/earth_orb.png";
-import WaterOrb from "../icons/water_orb.png";
-import FireOrb from "../icons/fire_orb.png";
-import AstralOrb from "../icons/astral_orb.png";
-import LawOrb from "../icons/law_orb.png";
-import BloodOrb from "../icons/blood_orb.png";
-import WrathOrb from "../icons/wrath_orb.png";
 import zmiAltar from "../icons/ourania_altar.png";
 import airSmall from "../icons/air_rune_small.png";
 import earthSmall from "../icons/earth_rune_small.png";
@@ -37,6 +31,7 @@ import LevelUpPopup, { ChatboxNotice } from "./LevelUpPopup";
 import "../styles/RunecraftSection.scss";
 import { formatNumber, ESSENCE_XP } from "../util";
 import { playSound, preloadSound } from "../sound";
+import { logEvent } from "../logger";
 
 preloadSound(craftAudio);
 
@@ -49,20 +44,21 @@ const LVLS = [0, 0, 83, 174, 276, 388, 512, 650, 801, 969, 1154, 1358, 1584, 183
 const EXTRA_LIST = [3, 9, 18, 30, 40];
 const SMALL_ICONS = {
     air: airSmall, earth: earthSmall, water: waterSmall, fire: fireSmall,
-    astral: astralSmall, law: lawSmall, blood: bloodSmall, wrath: wrathSmall,
+    astral: astralSmall, cosmic: cosmicSmall, law: lawSmall, blood: bloodSmall, wrath: wrathSmall,
 };
 const ELEMENTS = ["air", "earth", "water", "fire"];
 
 // Basic altars: level requirement and base XP per essence.
 const RUNES = {
-    air:    { name: "Air",    lvl: 1,  xp: 5,  icon: airRune,    orb: AirOrb },
-    earth:  { name: "Earth",  lvl: 9,  xp: 8,  icon: earthRune,  orb: EarthOrb },
-    water:  { name: "Water",  lvl: 14, xp: 10, icon: waterRune,  orb: WaterOrb },
-    fire:   { name: "Fire",   lvl: 27, xp: 12, icon: fireRune,   orb: FireOrb },
-    astral: { name: "Astral", lvl: 40, xp: 15, icon: astralRune, orb: AstralOrb },
-    law:    { name: "Law",    lvl: 54, xp: 19, icon: lawRune,    orb: LawOrb },
-    blood:  { name: "Blood",  lvl: 77, xp: 24, icon: bloodRune,  orb: BloodOrb },
-    wrath:  { name: "Wrath",  lvl: 95, xp: 30, icon: wrathRune,  orb: WrathOrb },
+    air:    { name: "Air",    lvl: 1,  xp: 5,  icon: airRune },
+    earth:  { name: "Earth",  lvl: 9,  xp: 8,  icon: earthRune },
+    water:  { name: "Water",  lvl: 14, xp: 10, icon: waterRune },
+    fire:   { name: "Fire",   lvl: 27, xp: 12, icon: fireRune },
+    cosmic: { name: "Cosmic", lvl: 33, xp: 14, icon: cosmicRune },
+    astral: { name: "Astral", lvl: 40, xp: 15, icon: astralRune },
+    law:    { name: "Law",    lvl: 54, xp: 19, icon: lawRune },
+    blood:  { name: "Blood",  lvl: 77, xp: 24, icon: bloodRune },
+    wrath:  { name: "Wrath",  lvl: 95, xp: 30, icon: wrathRune },
 };
 
 // Combination runes (with the Binding Necklace prestige upgrade).
@@ -107,7 +103,7 @@ export default function RunecraftSection(props) {
 
     const setters = {
         air: props.setAir, earth: props.setEarth, water: props.setWater, fire: props.setFire,
-        astral: props.setAstral, law: props.setLaw, blood: props.setBlood, wrath: props.setWrath,
+        astral: props.setAstral, cosmic: props.setCosmic, law: props.setLaw, blood: props.setBlood, wrath: props.setWrath,
     };
     const runeLvls = {
         air: props.airLvl, earth: props.earthLvl, water: props.waterLvl, fire: props.fireLvl,
@@ -115,10 +111,6 @@ export default function RunecraftSection(props) {
     };
     const gloves = { air: props.airGloves, earth: props.earthGloves, water: props.waterGloves, fire: props.fireGloves };
     const setGloves = { air: props.setAirGloves, earth: props.setEarthGloves, water: props.setWaterGloves, fire: props.setFireGloves };
-    const orbs = {
-        air: props.airOrb, earth: props.earthOrb, water: props.waterOrb, fire: props.fireOrb,
-        astral: props.astralOrb, law: props.lawOrb, blood: props.bloodOrb, wrath: props.wrathOrb,
-    };
 
 
     // Floating "+xp" text. `id` changes on every craft so the animation restarts.
@@ -128,15 +120,14 @@ export default function RunecraftSection(props) {
     const [levelUp, setLevelUp] = useState(null);
     const closeLevelUp = useCallback(() => setLevelUp(null), []);
 
-    const [open, setOpen] = useState(false);
-    const [type, setType] = useState("");
 
     // Battlestaff drop message: { found, total, id } or null.
     const [staffDrop, setStaffDrop] = useState(null);
     const closeStaffDrop = useCallback(() => setStaffDrop(null), []);
 
     const notifyBS = (found) => {
-        setStaffDrop((d) => ({ found, total: battlestaff + found, id: (d ? d.id : 0) + 1 }));
+        logEvent("drop", "Found a battlestaff.");
+        setStaffDrop((d) => ({ found, id: (d ? d.id : 0) + 1 }));
     }
 
     useEffect(() => {
@@ -178,16 +169,18 @@ export default function RunecraftSection(props) {
         return boost;
     }
 
+    // You can only carry one battlestaff, so there's nothing to roll while you have one.
     function rollBattlestaff() {
+        if (battlestaff >= 1) return;
         const rolls = infinityOutfit === 5 ? 2 : 1;
-        let found = 0;
+        let found = false;
         for (let i = 0; i < rolls; i++) {
-            if (Math.random() < 0.001) found++;
+            if (Math.random() < 0.001) found = true;
         }
-        if (found > 0) {
-            setBattlestaff((b) => b + found);
-            notifyBS(found);
-            if (recordStats) recordStats({ battlestaves: found });
+        if (found) {
+            setBattlestaff(1);
+            notifyBS(1);
+            if (recordStats) recordStats({ battlestaves: 1 });
         }
     }
 
@@ -233,7 +226,7 @@ export default function RunecraftSection(props) {
         }
 
         let xpbase = RUNES[rune].xp;
-        let produced = amt * runeMult * (1 + 0.1 * runeLvls[rune]);
+        let produced = amt * runeMult * (1 + 0.1 * (runeLvls[rune] || 0));
 
         if (ELEMENTS.includes(rune)) {
             xpbase *= spendGloves(rune, amt);
@@ -344,6 +337,7 @@ export default function RunecraftSection(props) {
         if (newLvl !== lvl) {
             setLvl(newLvl);
             setLevelUp((l) => ({ lvl: newLvl, id: (l ? l.id : 0) + 1 }));
+            logEvent("level", `Reached Runecraft level ${newLvl}.`);
         }
         const progress = newLvl >= 99 ? 100 : Math.floor(((totalxp - LVLS[newLvl]) / (LVLS[newLvl + 1] - LVLS[newLvl])) * 100);
         setProgress(Math.max(0, Math.min(100, progress)));
@@ -412,7 +406,6 @@ export default function RunecraftSection(props) {
         );
     }
 
-    const staffOptions = Object.keys(RUNES).filter((r) => orbs[r] && staff !== r && mode !== "zmi");
 
     return (
         <Box className="altars">
@@ -423,8 +416,8 @@ export default function RunecraftSection(props) {
                     icon={Battlestaff}
                     iconAlt="Battlestaff"
                     className="drop"
-                    title={staffDrop && staffDrop.found > 1 ? `You find ${staffDrop.found} battlestaves!` : "You find a battlestaff!"}
-                    body={staffDrop ? `You now have ${staffDrop.total} battlesta${staffDrop.total === 1 ? "ff" : "ves"}.` : ""}
+                    title="You find a battlestaff!"
+                    body="Use it to make a staff in the Upgrades shop. You can only carry one at a time."
                 />
                 <LevelUpPopup levelUp={levelUp} onClose={closeLevelUp} />
             </div>
@@ -436,42 +429,10 @@ export default function RunecraftSection(props) {
                         Object.entries(COMBOS).map(([id, c]) => renderAltar({ id, name: c.name, icon: c.icon, req: c.lvl, combo: c.parts }))
                 }
                 {mode === "zmi" ? "" :
-                    ["astral", "law", "blood", "wrath"].map((r) => renderAltar({ id: r, name: RUNES[r].name, icon: RUNES[r].icon, req: RUNES[r].lvl }))
+                    ["cosmic", "astral", "law", "blood", "wrath"].map((r) => renderAltar({ id: r, name: RUNES[r].name, icon: RUNES[r].icon, req: RUNES[r].lvl }))
                 }
                 {ouraniaAltar ? renderAltar({ id: "ourania", name: "Ourania", icon: zmiAltar, req: 1 }) : ""}
             </div>
-
-            {staffOptions.length > 0 ?
-                <div className="altar-row staff-row">
-                    {staffOptions.map((r) => (
-                        <Tooltip disableInteractive key={r} arrow placement="top" title={battlestaff > 0 ? "" : <Typography>You need a battlestaff to craft this!</Typography>}>
-                            <span>
-                                <Button variant="outlined" color="success" className="staff-button" disabled={battlestaff <= 0} onClick={() => { setType(r); setOpen(true); }}>
-                                    <img src={RUNES[r].orb} alt="" width="32px" height="32px"></img>&nbsp;{RUNES[r].name} Staff
-                                </Button>
-                            </span>
-                        </Tooltip>
-                    ))}
-                </div> : ""}
-
-            <Dialog open={open} onClose={() => setOpen(false)}>
-                <DialogTitle>Craft a{type === "air" || type === "earth" || type === "astral" ? "n" : ""} {type.charAt(0).toUpperCase() + type.slice(1)} Staff?</DialogTitle>
-                <DialogContent>
-                    <DialogContentText color="white">
-                        A{type === "air" || type === "earth" || type === "astral" ? "n" : ""} {type.charAt(0).toUpperCase() + type.slice(1)} Staff will provide you with infinite {type} runes, removing the {type} rune requirements from upgrades.
-                        <br></br>
-                        <font color="red"><b>You can only have one staff at a time! Any previously made staff will return the orb, but you will lose the battlestaff!</b></font>
-                    </DialogContentText>
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={() => setOpen(false)} sx={{color: "white"}}>Cancel</Button>
-                    <Button variant="contained" color="success" onClick={() => {
-                        setStaff(type);
-                        setBattlestaff((b) => b - 1);
-                        setOpen(false);
-                    }}>Craft staff</Button>
-                </DialogActions>
-            </Dialog>
         </Box>
     )
 }
