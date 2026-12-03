@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/runecrafter/static/css/main.3a8f5a64.css",
-    "main.js": "/runecrafter/static/js/main.6d6d7cbf.js",
+    "main.css": "/runecrafter/static/css/main.93d293ff.css",
+    "main.js": "/runecrafter/static/js/main.170e6b12.js",
     "static/js/787.132333bb.chunk.js": "/runecrafter/static/js/787.132333bb.chunk.js",
     "static/media/dark_essence_click.png": "/runecrafter/static/media/dark_essence_click.868021d629f123f222da.png",
     "static/media/craft.wav": "/runecrafter/static/media/craft.924d55b5e627cf4bac3d.wav",
@@ -23,7 +23,6 @@
     "static/media/smoke_rune.png": "/runecrafter/static/media/smoke_rune.31cb7bba9790cd3041f6.png",
     "static/media/ring_of_the_elements_charged.png": "/runecrafter/static/media/ring_of_the_elements_charged.0d9166ecc1693ceecd6c.png",
     "static/media/dust_rune.png": "/runecrafter/static/media/dust_rune.d5f0a3a70a7b550648ae.png",
-    "static/media/astral_orb.png": "/runecrafter/static/media/astral_orb.26584b0c446956e71fab.png",
     "static/media/air_rune.png": "/runecrafter/static/media/air_rune.e734e046fb74c3d580ff.png",
     "static/media/hat_of_the_eye.png": "/runecrafter/static/media/hat_of_the_eye.7bc88aeb2a9646b29b2b.png",
     "static/media/blood_essence.png": "/runecrafter/static/media/blood_essence.bc94684895aa43a988b7.png",
@@ -35,13 +34,10 @@
     "static/media/fire_rune.png": "/runecrafter/static/media/fire_rune.fca10a5f3960d2ab0062.png",
     "static/media/blood_rune.png": "/runecrafter/static/media/blood_rune.9919e3cdd031f29884c6.png",
     "static/media/daeyalt_essence_click.png": "/runecrafter/static/media/daeyalt_essence_click.7ef4f71815791e9e1597.png",
-    "static/media/blood_orb.png": "/runecrafter/static/media/blood_orb.86515a9d6daee3091682.png",
     "static/media/prestige.png": "/runecrafter/static/media/prestige.1de8675860b2cf08c67e.png",
     "static/media/autocraft5.png": "/runecrafter/static/media/autocraft5.f3ca4c55b056ef66f4ce.png",
-    "static/media/law_orb.png": "/runecrafter/static/media/law_orb.91257b9d5183548912b9.png",
     "static/media/ironman.ico": "/runecrafter/static/media/ironman.7ac6a26dc965c2aa372e.ico",
     "static/media/ironman_logo.png": "/runecrafter/static/media/ironman_logo.7ac6a26dc965c2aa372e.png",
-    "static/media/wrath_orb.png": "/runecrafter/static/media/wrath_orb.55cd24a58f142b6fd53a.png",
     "static/media/eternal_crystal.png": "/runecrafter/static/media/eternal_crystal.58069671c965020684d6.png",
     "static/media/fire_gloves.png": "/runecrafter/static/media/fire_gloves.e5414e5202afe64675e0.png",
     "static/media/runecraft_cape.png": "/runecrafter/static/media/runecraft_cape.b15fdaa6799608c3595f.png",
@@ -58,18 +54,15 @@
     "static/media/autocraft3.png": "/runecrafter/static/media/autocraft3.fbaaa45d106d21f1ebec.png",
     "static/media/autocraft2.png": "/runecrafter/static/media/autocraft2.f47315b8afa8aa0cc7bb.png",
     "static/media/boots_of_the_eye.png": "/runecrafter/static/media/boots_of_the_eye.a57113791fbc6a2e8118.png",
-    "static/media/air_orb.png": "/runecrafter/static/media/air_orb.e62698ce52dc04ebd860.png",
     "static/media/autocraft8.png": "/runecrafter/static/media/autocraft8.e22e6c4880cce0e99dc1.png",
     "static/media/primordial_crystal.png": "/runecrafter/static/media/primordial_crystal.460aa3cc6151c31523fa.png",
     "static/media/automine8.png": "/runecrafter/static/media/automine8.75687be13f11d41aae6e.png",
     "static/media/autocraft4.png": "/runecrafter/static/media/autocraft4.c50c6f667e8253d99f18.png",
-    "static/media/fire_orb.png": "/runecrafter/static/media/fire_orb.869788387d8b5ad126e4.png",
     "static/media/binding_necklace.png": "/runecrafter/static/media/binding_necklace.f23ea6abee06047f2e61.png",
-    "static/media/water_orb.png": "/runecrafter/static/media/water_orb.75f0970437ee811a8596.png",
     "static/media/smashing3.png": "/runecrafter/static/media/smashing3.d63f0dbc625e8aef21ea.png",
-    "static/media/earth_orb.png": "/runecrafter/static/media/earth_orb.e9e8842f705d9a22a1ab.png",
     "static/media/law_rune.webp": "/runecrafter/static/media/law_rune.48e7c0ee5e5d5f92d7d9.webp",
     "static/media/automine7.png": "/runecrafter/static/media/automine7.b680fbe82a9b8682706f.png",
+    "static/media/cosmic_rune.png": "/runecrafter/static/media/cosmic_rune.f94ed4889ef26072cb82.png",
     "static/media/automineMAX.png": "/runecrafter/static/media/automineMAX.e05303c48448089e1a77.png",
     "static/media/automine3.png": "/runecrafter/static/media/automine3.15be5075a61bfc281982.png",
     "static/media/smashing1.png": "/runecrafter/static/media/smashing1.12863c74733ae6ece50a.png",
@@ -84,12 +77,12 @@
     "static/media/click.mp3": "/runecrafter/static/media/click.e1e7ced0df9214d6bf1f.mp3",
     "index.html": "/runecrafter/index.html",
     "static/media/zmi.ico": "/runecrafter/static/media/zmi.a07d785c883f7fab9068.ico",
-    "main.3a8f5a64.css.map": "/runecrafter/static/css/main.3a8f5a64.css.map",
-    "main.6d6d7cbf.js.map": "/runecrafter/static/js/main.6d6d7cbf.js.map",
+    "main.93d293ff.css.map": "/runecrafter/static/css/main.93d293ff.css.map",
+    "main.170e6b12.js.map": "/runecrafter/static/js/main.170e6b12.js.map",
     "787.132333bb.chunk.js.map": "/runecrafter/static/js/787.132333bb.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.3a8f5a64.css",
-    "static/js/main.6d6d7cbf.js"
+    "static/css/main.93d293ff.css",
+    "static/js/main.170e6b12.js"
   ]
 }
