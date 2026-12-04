@@ -8,7 +8,10 @@
 // - Reaching level milestones during a run gives bonus stones of both kinds.
 
 // Tuning knobs
-export const PRESTIGE_LEVEL = 50;     // level needed (this run) to prestige
+// Prestige needs level 99, so every run is a full run and the level
+// milestones below can't be farmed by resetting early.
+export const PRESTIGE_LEVEL = 99;     // level needed (this run) to prestige
+export const BOOST_PER_STONE = 2;     // permanent % XP & runes per stone earned
 export const STONE_XP = 250000;       // lifetime XP of one kind for the first stone
 export const MILESTONES = [            // [level, bonus stones of each kind]
     [50, 1],

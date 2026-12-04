@@ -31,7 +31,7 @@ Numbers in this guide match the game's code. Where a number lives in one place (
 2. **Craft runes.** Click an altar to turn everything in your inventory and pouches into runes of that type. You get runes and Runecraft XP.
 3. **Buy upgrades.** Spend runes in the Upgrades shop to mine faster, carry more and craft more.
 4. **Level up.** XP raises your Runecraft level, which unlocks higher altars. Higher altars give more XP per essence.
-5. **Prestige.** From level 50, you can reset your run for guardian stones and a permanent boost, then spend the stones in the Rift Shop.
+5. **Prestige.** At level 99, you can reset your run for guardian stones and a permanent boost, then spend the stones in the Rift Shop.
 
 ---
 
@@ -137,10 +137,10 @@ The numbers are in [`src/extracts.js`](src/extracts.js).
 
 Prestige resets your run in exchange for **guardian stones** and a **permanent boost**.
 
-- **When:** you can prestige once you reach **Runecraft level 50** in the current run. The Rift Shop button appears at level 50, or after your first prestige.
+- **When:** you can prestige once you reach **Runecraft level 99** in the current run. The Rift Shop button appears at level 99, or after your first prestige. Requiring 99 means every run is a full run, and the level milestones can't be farmed by resetting early.
 - **What you get:**
   - Elemental and catalytic guardian stones, to spend in the Rift Shop.
-  - **+1% XP and runes, permanently, for every stone you get.** For example, 20 stones adds +20%.
+  - **+2% XP and runes, permanently, for every stone you get.** For example, 20 stones adds +40%. Spending stones in the Rift Shop doesn't lower the boost; it counts stones earned, not stones held.
 - **What resets:** your level, XP, runes, inventory, pouches, everything from the Upgrades shop (essence miner, talismans, auto altar, pouches, gloves, eye and Master pieces, ethereal outfits, staves, offerings, essence types, Ourania, Scar), battlestaves and the Infinity timer.
 - **What stays:** guardian stones, your prestige level and boost, everything bought in the Rift Shop, the Abyssal Lantern, lifetime stats, the game log and your game mode.
 
@@ -164,7 +164,7 @@ Stones come from **two places**:
 | 99 | +2 |
 | 126 (virtual level, about 188.9M XP) | +5 |
 
-So a run to 99 always gives **+5 elemental and +5 catalytic** from milestones, however fast you got there.
+Since you need level 99 to prestige, every run gives at least **+5 elemental and +5 catalytic** from milestones. Pushing on to 126 adds 5 more of each.
 
 **2. An XP reward that gets stingier over time.** The game tracks all the XP you've ever earned, across every prestige.
 - XP from **elemental** altars (air, earth, water, fire, combination runes) earns **elemental** stones.
@@ -172,7 +172,7 @@ So a run to 99 always gives **+5 elemental and +5 catalytic** from milestones, h
 - The more XP you've ever earned, the more each new stone costs. It works like a level-up bar that gets longer every level. Your first few stones come fast; later ones take much bigger piles of XP.
 - Each prestige pays the stones you've earned **since your last prestige**, so prestiging early or late adds up to the same total.
 
-**What that means:** your first run to 99 gives roughly **10 of each kind**. Later runs to 99 give roughly **6–7 of each**, mostly from milestones. One giant run can't buy the whole shop; steady runs fill it, in about 12–14 runs to 99.
+**What that means:** your first run to 99 gives roughly **10 of each kind** (about 20 stones, so +40% boost). Later runs to 99 give roughly **6–7 of each** (about 13 stones, so +26%). One giant run can't buy the whole shop; steady runs fill it, in about 12–14 runs to 99. The boost doubles your runes and XP after about 3–4 runs.
 
 ### Exact formula
 

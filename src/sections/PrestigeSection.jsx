@@ -20,7 +20,7 @@ import { reloadWithoutSaving } from "../util";
 import CloseIcon from "@mui/icons-material/Close";
 import "../styles/Shop.scss";
 import { logEvent, startRun, shopClickLogger } from "../logger";
-import { prestigeReward, loadPrestigeXp, savePrestigeXp, PRESTIGE_LEVEL, MILESTONES } from "../prestige";
+import { prestigeReward, loadPrestigeXp, savePrestigeXp, PRESTIGE_LEVEL, MILESTONES, BOOST_PER_STONE } from "../prestige";
 import { formatNumber } from "../util";
 import { LANTERN_LOGS, LANTERN_PRICES, LANTERN_ICON } from "../lantern";
 
@@ -150,7 +150,7 @@ export default function PrestigeSection(props) {
         localStorage.setItem("prestige" + currentMode, prestige + 1);
         localStorage.setItem("elemental" + currentMode, elemental + elem);
         localStorage.setItem("catalytic" + currentMode, catalytic + cata);
-        localStorage.setItem("pBoost" + currentMode, pBoost + elem + cata);
+        localStorage.setItem("pBoost" + currentMode, pBoost + (elem + cata) * BOOST_PER_STONE);
 
         localStorage.removeItem("inventory" + currentMode);
         localStorage.removeItem("inventoryitems" + currentMode);
@@ -344,7 +344,7 @@ export default function PrestigeSection(props) {
                                         <tr className="prestige-total"><td>Total</td><td>+{reward.elemental}</td><td>+{reward.catalytic}</td></tr>
                                     </tbody>
                                 </table>
-                                Milestone bonuses (stones of each kind): {MILESTONES.map(([l, n]) => "level " + l + " +" + n).join(", ")}. You also get +{reward.elemental + reward.catalytic}% XP & runes permanently.
+                                Milestone bonuses (stones of each kind): {MILESTONES.map(([l, n]) => "level " + l + " +" + n).join(", ")}. You also get +{(reward.elemental + reward.catalytic) * BOOST_PER_STONE}% XP & runes permanently (+{BOOST_PER_STONE}% per stone).
                             </DialogContentText>
                         </DialogContent>
                         <DialogActions>
