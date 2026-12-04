@@ -1,4 +1,5 @@
-import { Box, Button, Dialog, DialogContent, DialogContentText, DialogTitle, Tooltip, Typography } from "@mui/material";
+import { Box, Button, Dialog, DialogContent, DialogContentText, DialogTitle, IconButton, Tooltip, Typography } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import "../styles/InventorySection.scss";
 // import Item from "../class/Item.jsx";
 import React, { useRef, useState } from 'react';
@@ -42,6 +43,7 @@ import NumericInput from "react-numeric-input";
 import Ring from "../icons/ring_of_the_elements.png";
 import RingCharged from "../icons/ring_of_the_elements_charged.png";
 import { EXTRACTS, EXTRACT_KEYS, TAINTED_ICON } from "../extracts";
+import { LANTERN_LOGS, LANTERN_ICON, lanternLog } from "../lantern";
 
 // Decoded once and played through Web Audio (see sound.js). Creating a new
 // Audio element on every render piled up hundreds of media players.
@@ -204,6 +206,10 @@ export default function InventorySection(props) {
     const [amount, setAmount] = useState(0);
     const [offer, setOffer] = useState("");
     
+    // Abyssal lantern: click it to choose which unlocked log is lit.
+    const [lanternOpen, setLanternOpen] = useState(false);
+    const litLog = lanternLog(props.lanternLog);
+
     const hasPouch = pouch || lawOutfit === 5 || bloodOutfit === 5 || wrathOutfit === 5;
     const extras = [
         battlestaff > 0 && { key: "staff", icon: Battlestaff, label: "Battlestaves", count: battlestaff },
@@ -215,6 +221,10 @@ export default function InventorySection(props) {
         bloodEssence > 0 && { key: "bloodessence", icon: Bloodessence, label: "Blood essence charges", count: bloodEssence },
         ringofElements && { key: "ring", icon: ringCharge > 0 ? RingCharged : Ring, label: "Ring of the Elements - click to charge", count: ringCharge, onClick: handleClickOpenR, color: ringCharge > 0 ? "#00ff80" : "#ff4040" },
         elementalOffer && { key: "eoffer", icon: ElementalOffer, label: "Demonic offering - convert elemental runes", onClick: handleClickOpenE },
+        props.lantern > 0 && {
+            key: "lantern", icon: litLog ? litLog.icon : LANTERN_ICON, onClick: () => setLanternOpen(true),
+            label: "Abyssal lantern - " + (litLog ? litLog.name + ": " + litLog.effect : "not lit") + ". Click to change logs",
+        },
         props.tainted > 0 && { key: "tainted", icon: TAINTED_ICON, label: "Tainted essence (make extracts at the Scar)", count: props.tainted },
         ...EXTRACT_KEYS.map((k) => (props.extracts || {})[k] > 0 && {
             key: k, icon: EXTRACTS[k].icon, count: props.extracts[k],
@@ -236,6 +246,29 @@ export default function InventorySection(props) {
 
     return (
         <React.Fragment>
+        <Dialog open={lanternOpen} onClose={() => setLanternOpen(false)} PaperProps={{ className: "osrs-shop lantern-window" }}>
+            <div className="shop-titlebar">
+                <span className="shop-title">Abyssal Lantern</span>
+                <IconButton className="shop-close" onClick={() => setLanternOpen(false)} aria-label="Close" size="small"><CloseIcon fontSize="small" /></IconButton>
+            </div>
+            <div className="lantern-logs">
+                {LANTERN_LOGS.map((l, i) => {
+                    const unlocked = i < (props.lantern || 0);
+                    const lit = props.lanternLog === l.key;
+                    return (
+                        <button key={l.key} className={"lantern-log" + (lit ? " lit" : "")} disabled={!unlocked}
+                            onClick={() => { props.setLanternLog(l.key); setLanternOpen(false); }}>
+                            <img src={l.icon} alt=""></img>
+                            <span>
+                                <b>{l.name}{lit ? " (lit)" : ""}</b>
+                                <span>{unlocked ? l.effect : "Unlock at lantern level " + (i + 1) + " in the Rift Shop"}</span>
+                            </span>
+                        </button>
+                    );
+                })}
+            </div>
+            <div className="shop-footer">Switching logs is free. Effects apply to crafted runes, not extract bonuses.</div>
+        </Dialog>
         <div className="inventory-panel">
             <div className="panel-tabs" role="tablist">
                 <Tooltip disableInteractive arrow placement="top" title="Inventory">

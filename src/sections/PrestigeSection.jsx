@@ -22,6 +22,7 @@ import "../styles/Shop.scss";
 import { logEvent, startRun, shopClickLogger } from "../logger";
 import { prestigeReward, loadPrestigeXp, savePrestigeXp, PRESTIGE_LEVEL, MILESTONES } from "../prestige";
 import { formatNumber } from "../util";
+import { LANTERN_LOGS, LANTERN_PRICES, LANTERN_ICON } from "../lantern";
 
 // Rift Shop prices as [elemental, catalytic] stones. The big multipliers (Eternal,
 // Trimmed Cape, Binding Necklace) are late purchases; quality-of-life items come first.
@@ -259,6 +260,51 @@ export default function PrestigeSection(props) {
           }
         setState(open);
     };
+
+    // Abyssal lantern: each level unlocks the next log (willow > blisterwood > magic > redwood).
+    function renderLantern() {
+        const level = props.lantern || 0;
+        const maxed = level >= LANTERN_LOGS.length;
+        const next = maxed ? null : LANTERN_LOGS[level];
+        const [e, c] = maxed ? [0, 0] : LANTERN_PRICES[level];
+        const icon = maxed ? LANTERN_LOGS[LANTERN_LOGS.length - 1].icon : level === 0 ? LANTERN_ICON : next.icon;
+        return (
+            <Tooltip disableInteractive arrow placement="top" title={
+                <React.Fragment>
+                    <Typography>{maxed ? "Abyssal lantern fully upgraded." : level === 0 ? "A lantern from the Guardians of the Rift. Lit with willow logs: " + next.effect + "." : "Unlocks " + next.name.toLowerCase() + ": " + next.effect + "."}</Typography>
+                    <Typography variant="body2" sx={{ color: "#c8b99a" }}>
+                        Each level unlocks the next log. Pick which log is lit by clicking the lantern in your inventory. Kept when you prestige.
+                    </Typography>
+                    <ul style={{ margin: "4px 0 0", paddingLeft: "18px" }}>
+                        {LANTERN_LOGS.map((l, i) => (
+                            <li key={l.key}><Typography variant="body2" sx={{ color: i < level ? "#3fd35f" : "#fff" }}>Lvl {i + 1} {l.name}: {l.effect}</Typography></li>
+                        ))}
+                    </ul>
+                </React.Fragment>}>
+                <span style={{width: "250px", display: "block"}}>
+            <Button sx={{border: 1, color: "green", height: "80px", width: "250px"}} disabled={maxed || elemental < e || catalytic < c} onClick={() => {
+                setElemental(elemental - e);
+                setCatalytic(catalytic - c);
+                props.setLantern(level + 1);
+                props.setLanternLog(next.key); // light the newly unlocked log
+            }}>
+                {maxed ? "Abyssal Lantern MAX" : level === 0 ? "Abyssal Lantern" : "Lantern: " + next.name}&nbsp; <img src={icon} alt="Abyssal lantern" height="30px" width="24px"></img>
+                {maxed ? "" :
+                <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
+                    <Box sx={{border: 1, width: "39px", color: elemental >= e ? "#3fd35f" : "#ff5a4d"}} width="55px">
+                        <img src={elementalStone} alt="Elemental stone Amount"></img>
+                        <br></br>{e}
+                    </Box>
+                    <Box sx={{border: 1, width: "39px", color: catalytic >= c ? "#3fd35f" : "#ff5a4d"}}>
+                        <img src={catalyticStone} alt="Catalytic stone Amount" width="25px" height="27px"></img>
+                        <br></br>{c}
+                    </Box>
+                </Grid>}
+            </Button>
+                </span>
+            </Tooltip>
+        );
+    }
 
     const list = (anchor) => (
         <Box
@@ -544,6 +590,7 @@ export default function PrestigeSection(props) {
 
                 <br></br>
 
+                {renderLantern()}
 
                 </React.Fragment>
             </List>

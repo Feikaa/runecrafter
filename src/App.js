@@ -110,6 +110,9 @@ function App() {
   const [tainted, setTainted] = useState(() => load("tainted", 0));
   const [extracts, setExtracts] = useState(() => ({ ...emptyExtracts(), ...(load("extracts", {}) || {}) }));
   const [useExtracts, setUseExtracts] = useState(() => load("useextracts", true));
+  // Abyssal lantern (Rift Shop, kept through prestige): level 0-4 and the lit log
+  const [lantern, setLantern] = useState(() => load("lantern", 0));
+  const [lanternLog, setLanternLog] = useState(() => load("lanternlog", ""));
 
   const [hat, setHat] = useState(() => load("hat", 0));
   const [top, setTop] = useState(() => load("top", 0));
@@ -204,6 +207,7 @@ const theme = createTheme({
       elementaloffer: elementalOffer, catalyticoffer: catalyticOffer,
       daeyalt, dark, stats,
       scar, tainted, extracts, useextracts: useExtracts,
+      lantern, lanternlog: lanternLog,
     };
     if (mode !== "zmi") {
       values.autoaltar = autoaltar;
@@ -378,7 +382,7 @@ const theme = createTheme({
         </Dialog>
       <TitleSection mode={mode}/>
       <Grid container spacing={0} direction="row" alignItems="center" justifyContent="center">
-      {(mode !== "ironman" && (lvl >= PRESTIGE_LEVEL || prestige >= 1)) ? <PrestigeSection stats={stats} totalxp={totalxp} prestige={prestige} pBoost={pBoost} lvl={lvl} elemental={elemental} catalytic={catalytic} setElemental={setElemental} setCatalytic={setCatalytic}
+      {(mode !== "ironman" && (lvl >= PRESTIGE_LEVEL || prestige >= 1)) ? <PrestigeSection lantern={lantern} setLantern={setLantern} setLanternLog={setLanternLog} stats={stats} totalxp={totalxp} prestige={prestige} pBoost={pBoost} lvl={lvl} elemental={elemental} catalytic={catalytic} setElemental={setElemental} setCatalytic={setCatalytic}
                                                      air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral} cosmic={cosmic} setCosmic={setCosmic}
                                                      law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
                                                      mode={mode} saveGame={() => saveRef.current()}
@@ -445,7 +449,7 @@ const theme = createTheme({
                     law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
                     bonus={bonus}
                     bloodOutfit={bloodOutfit} lawOutfit={lawOutfit} wrathOutfit={wrathOutfit} infinityOutfit={infinityOutfit}/>
-      <RunecraftSection extracts={extracts} setExtracts={setExtracts} useExtracts={useExtracts} recordStats={recordStats} pouchType={pouchType} mute={mute} lvl={lvl} setLvl={setLvl} prestige={prestige} pBoost={pBoost} inventory={inventory} setInventory={setInventory} xp={xp} setXp={setXp} totalxp={totalxp} setTotalxp={setTotalxp} 
+      <RunecraftSection lanternLog={lanternLog} extracts={extracts} setExtracts={setExtracts} useExtracts={useExtracts} recordStats={recordStats} pouchType={pouchType} mute={mute} lvl={lvl} setLvl={setLvl} prestige={prestige} pBoost={pBoost} inventory={inventory} setInventory={setInventory} xp={xp} setXp={setXp} totalxp={totalxp} setTotalxp={setTotalxp} 
                         progress={progress} setProgress={setProgress}
                         air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral} cosmic={cosmic} setCosmic={setCosmic}
                         law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
@@ -462,7 +466,7 @@ const theme = createTheme({
                         staff={staff} setStaff={setStaff}
                         battlestaff={battlestaff} setBattlestaff={setBattlestaff}
                         ringofElements={ringofElements} ringCharge={ringCharge} setRingCharge={setRingCharge}/>
-      <InventorySection tainted={tainted} extracts={extracts} useExtracts={useExtracts} stats={stats} sessionStats={sessionStats} inventory={inventory} extra={extra} pouch={pouch} lawOutfit={lawOutfit} bloodOutfit={bloodOutfit} wrathOutfit={wrathOutfit} battlestaff={battlestaff} bloodEssence={bloodEssence}
+      <InventorySection lantern={lantern} lanternLog={lanternLog} setLanternLog={setLanternLog} tainted={tainted} extracts={extracts} useExtracts={useExtracts} stats={stats} sessionStats={sessionStats} inventory={inventory} extra={extra} pouch={pouch} lawOutfit={lawOutfit} bloodOutfit={bloodOutfit} wrathOutfit={wrathOutfit} battlestaff={battlestaff} bloodEssence={bloodEssence}
                         air={air} setAir={setAir} earth={earth} setEarth={setEarth} water={water} setWater={setWater} fire={fire} setFire={setFire} astral={astral} setAstral={setAstral} cosmic={cosmic} setCosmic={setCosmic}
                         law={law} setLaw={setLaw} blood={blood} setBlood={setBlood} wrath={wrath} setWrath={setWrath}
                         mute={mute} staff={staff}

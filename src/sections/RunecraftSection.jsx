@@ -33,6 +33,7 @@ import { formatNumber, ESSENCE_XP } from "../util";
 import { playSound, preloadSound } from "../sound";
 import { logEvent } from "../logger";
 import { EXTRACTS, extractFor } from "../extracts";
+import { lanternLog, lanternMult } from "../lantern";
 
 preloadSound(craftAudio);
 
@@ -228,8 +229,11 @@ export default function RunecraftSection(props) {
         setFloatXp((f) => ({ altar, xp: gained, runes, id: f.id + 1 }));
         const share = catalyticShare !== undefined ? catalyticShare
             : (ELEMENTS.includes(altar) || COMBOS[altar]) ? 0 : 1;
+        // Redwood lantern: chance to double the XP that counts toward prestige stones.
+        const log = lanternLog(props.lanternLog);
+        const stoneMult = log && log.stoneXpChance && Math.random() < log.stoneXpChance ? 2 : 1;
         const xpCatalytic = Math.round(gained * share);
-        if (recordStats) recordStats({ runes: { ...crafted }, xp: gained, xpElemental: gained - xpCatalytic, xpCatalytic, crafts: 1 });
+        if (recordStats) recordStats({ runes: { ...crafted }, xp: gained, xpElemental: (gained - xpCatalytic) * stoneMult, xpCatalytic: xpCatalytic * stoneMult, crafts: 1 });
     }
 
     function craftRune(rune, amt) {
@@ -269,7 +273,7 @@ export default function RunecraftSection(props) {
             setBloodEssence((b) => Math.max(0, b - used));
         }
 
-        give(rune, produced);
+        give(rune, produced * lanternMult(props.lanternLog, rune));
         applyExtracts(rune, amt, [rune]);
         etherealBonus(rune, amt);
         addXp(rune, xpbase * amt * boost * (1 + pBoost / 100) * outfitXpMult);
@@ -298,7 +302,7 @@ export default function RunecraftSection(props) {
         let xpElemental = 0;
         for (const r of OURANIA_ORDER) {
             const mult = r === "blood" ? bloodMult : 1;
-            give(r, rolled[r] * runeMult * (1 + 0.1 * (runeLvls[r] || 0)) * mult);
+            give(r, rolled[r] * runeMult * (1 + 0.1 * (runeLvls[r] || 0)) * mult * lanternMult(props.lanternLog, r));
             const runeXp = (r === "blood" ? bloodXp : RUNES[r].xp) * rolled[r];
             xpTotal += runeXp;
             if (ELEMENTS.includes(r)) xpElemental += runeXp;
@@ -332,8 +336,8 @@ export default function RunecraftSection(props) {
             if (charged > 0) setRingCharge((c) => Math.max(0, c - charged * 2));
         }
 
-        give(a, amt * runeMult * (1 + 0.1 * runeLvls[a]) * ringMult);
-        give(b, amt * runeMult * (1 + 0.1 * runeLvls[b]) * ringMult);
+        give(a, amt * runeMult * (1 + 0.1 * runeLvls[a]) * ringMult * lanternMult(props.lanternLog, a));
+        give(b, amt * runeMult * (1 + 0.1 * runeLvls[b]) * ringMult * lanternMult(props.lanternLog, b));
         applyExtracts(rune, amt, [a, b]);
         etherealBonus(rune, amt);
         addXp(rune, xpbase * amt * boost * (1 + pBoost / 100) * outfitXpMult);
