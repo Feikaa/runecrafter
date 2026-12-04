@@ -169,7 +169,8 @@ export default function UpgradesSection(props) {
 
     const pouch = props.pouch;
     const setPouch = props.setPouch;
-    const nextPouch = ["3", "6", "9", "12", "40"];
+    // How much each pouch adds (totals: 3, 9, 18, 30, 40 - see EXTRA_LIST in ClickSection).
+    const nextPouch = ["3", "6", "9", "12", "10"];
     const pouchList = [pouch1, pouch2, pouch3, pouch4, pouch5, pouch5];
 
     const daeyalt = props.daeyalt;
