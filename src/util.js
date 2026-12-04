@@ -67,7 +67,7 @@ export function lowerEssence(a, b) {
 // ---- Statistics ----
 // Lifetime stats survive prestige and are only cleared by the full Reset.
 // Session stats live in memory and reset when the page is reloaded.
-export const STAT_RUNES = ["air", "earth", "water", "fire", "astral", "cosmic", "law", "blood", "wrath"];
+export const STAT_RUNES = ["air", "earth", "water", "fire", "cosmic", "astral", "law", "blood", "wrath"];
 export const STAT_ESSENCE = ["rune_essence", "daeyalt_essence", "dark_essence"];
 
 export function emptyStats() {

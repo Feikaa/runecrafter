@@ -53,7 +53,7 @@ import { ThemeProvider } from "@mui/system";
 
 const RUNE_LIST = [
   ["air", airRune, airStaff], ["earth", earthRune, earthStaff], ["water", waterRune, waterStaff], ["fire", fireRune, fireStaff],
-  ["astral", astralRune, astralStaff], ["cosmic", cosmicRune, null], ["law", lawRune, lawStaff], ["blood", bloodRune, bloodStaff], ["wrath", wrathRune, wrathStaff],
+  ["cosmic", cosmicRune, null], ["astral", astralRune, astralStaff], ["law", lawRune, lawStaff], ["blood", bloodRune, bloodStaff], ["wrath", wrathRune, wrathStaff],
 ];
 
 export default function RunesSection(props) {
