@@ -6,7 +6,7 @@ import fireRune from "../icons/fire_rune.png";
 import astralRune from "../icons/astral_rune.png";
 import cosmicRune from "../icons/cosmic_rune.png";
 import cosmicSmall from "../icons/cosmic_rune_small.png";
-import lawRune from "../icons/law_rune.webp";
+import lawRune from "../icons/law_rune.png";
 import bloodRune from "../icons/blood_rune.png";
 import wrathRune from "../icons/wrath_rune.png";
 import mistRune from "../icons/mist_rune.png";

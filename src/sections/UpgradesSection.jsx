@@ -87,7 +87,7 @@ import infinityTop from "../icons/infinity_top.png";
 import infinityBottom from "../icons/infinity_bottom.png";
 import infinityHands from "../icons/infinity_hands.png";
 import infinityBoots from "../icons/infinity_boots.png";
-import darkEssence from "../icons/dark_essence.webp";
+import darkEssence from "../icons/dark_essence.png";
 import zmiAltar from "../icons/ourania_altar.png";
 import DemonOffer from "../icons/demon_offer.png";
 import SinisterOffer from "../icons/sinister_offer.png";

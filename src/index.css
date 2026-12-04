@@ -89,3 +89,30 @@ html, body {
 .MuiTooltip-popper[data-popper-placement*="bottom"] .MuiTooltip-tooltip { margin-top: 6px !important; }
 .MuiTooltip-popper[data-popper-placement*="left"] .MuiTooltip-tooltip { margin-right: 6px !important; }
 .MuiTooltip-popper[data-popper-placement*="right"] .MuiTooltip-tooltip { margin-left: 6px !important; }
+
+/* The few base rules the layout relied on from Bootstrap's reset (the full
+   Bootstrap stylesheet was loaded but nothing else from it was used). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  line-height: 1.5;
+}
+
+img,
+svg {
+  vertical-align: middle;
+}
+
+button,
+input,
+select,
+textarea {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
