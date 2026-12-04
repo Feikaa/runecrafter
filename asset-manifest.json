@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/runecrafter/static/css/main.4aef1932.css",
-    "main.js": "/runecrafter/static/js/main.97a47665.js",
+    "main.js": "/runecrafter/static/js/main.d7379a3b.js",
     "static/js/787.132333bb.chunk.js": "/runecrafter/static/js/787.132333bb.chunk.js",
     "static/media/dark_essence_click.png": "/runecrafter/static/media/dark_essence_click.e5ef3eea831893028b44.png",
     "static/media/rune_essence_detail.png": "/runecrafter/static/media/rune_essence_detail.54d099305f543306f0af.png",
@@ -161,11 +161,11 @@
     "static/media/air_enchant.png": "/runecrafter/static/media/air_enchant.a9fe2591d06afdd83f40.png",
     "static/media/fire_enchant.png": "/runecrafter/static/media/fire_enchant.8be98d07674acd61e24e.png",
     "main.4aef1932.css.map": "/runecrafter/static/css/main.4aef1932.css.map",
-    "main.97a47665.js.map": "/runecrafter/static/js/main.97a47665.js.map",
+    "main.d7379a3b.js.map": "/runecrafter/static/js/main.d7379a3b.js.map",
     "787.132333bb.chunk.js.map": "/runecrafter/static/js/787.132333bb.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.4aef1932.css",
-    "static/js/main.97a47665.js"
+    "static/js/main.d7379a3b.js"
   ]
 }
